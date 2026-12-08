@@ -1,0 +1,1938 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Land Acquisition Records</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Noto+Sans+Sinhala:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8FAFC}
+*{box-sizing:border-box}
+.inp{width:100%;min-height:44px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#1E293B;font:400 14px/1.3 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif}
+.inp::placeholder{color:#64748B}
+.inp:focus{outline:2px solid #0284C7;outline-offset:1px;border-color:#0284C7}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;color:#1E293B;font:500 14px 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.btn:hover{background:#F1F5F9}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:#0284C7;border-color:#0284C7;color:#fff}
+.btn-primary:hover{background:#0369A1}
+.btn-danger{background:#fff;border-color:#FCA5A5;color:#B91C1C}
+.btn-danger:hover{background:#FEF2F2}
+.btn-success{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.btn-success:hover{background:#D1FAE5}
+.btn-info{background:#F0F9FF;border-color:#7DD3FC;color:#0369A1}
+.btn-info:hover{background:#E0F2FE}
+.stepbtn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:0;background:transparent;color:#1E293B;text-align:left;cursor:pointer;font:500 14px 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif;min-height:44px}
+.stepbtn:hover{background:#F1F5F9}
+.filebtn{position:relative;cursor:pointer}
+.filebtn:focus-within{outline:2px solid #0284C7;outline-offset:2px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+a{color:#0369A1}
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;background:#F8FAFC;color:#1E293B;font-family:'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif">
+
+<!-- STICKY HEADER -->
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-direction:column">
+  <div style="background:#1E293B;color:#fff;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px">
+    <div style="display:flex;align-items:center;gap:12px;flex:1 1 360px">
+      <div style="width:40px;height:40px;border-radius:8px;background:#0284C7;display:flex;align-items:center;justify-content:center;flex:0 0 auto" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21 9 3M20 21 15 3M12 6v3M12 12v3M12 18v3"></path></svg>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:600;line-height:1.3">{{t.appTitle}}</div>
+        <div style="font-size:12px;color:#CBD5E1;line-height:1.4">{{t.org}}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+      <sc-if value="{{isAuth}}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{goList}}" aria-pressed="{{isList}}" style="min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #475569;background:{{tabListBg}};color:#fff;font:500 14px 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif;cursor:pointer">{{t.tabRecords}} ({{recordCount}})</button>
+        <sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{goNew}}" aria-pressed="{{isForm}}" style="min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #475569;background:{{tabNewBg}};color:#fff;font:500 14px 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif;cursor:pointer">{{t.tabNew}}</button>
+        </sc-if>
+        <sc-if value="{{canViewAudit}}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{goAudit}}" aria-pressed="{{isAudit}}" style="min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #475569;background:{{tabAuditBg}};color:#fff;font:500 14px 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif;cursor:pointer">{{t.tabAudit}} ({{auditCount}})</button>
+        </sc-if>
+        <sc-if value="{{canManageUsers}}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{goUsers}}" aria-pressed="{{isUsers}}" style="min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #475569;background:{{tabUsersBg}};color:#fff;font:500 14px 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif;cursor:pointer">{{t.tabUsers}} ({{userCount}})</button>
+        </sc-if>
+      </sc-if>
+      <div role="group" aria-label="Language" style="display:inline-flex;border:1px solid #475569;border-radius:8px;overflow:hidden;margin-left:8px">
+        <button type="button" onClick="{{setEn}}" aria-pressed="{{isEn}}" style="min-height:44px;min-width:52px;padding:0 12px;border:0;background:{{enBg}};color:{{enFg}};font:600 14px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer">EN</button>
+        <button type="button" onClick="{{setSi}}" aria-pressed="{{isSi}}" style="min-height:44px;min-width:64px;padding:0 12px;border:0;border-left:1px solid #475569;background:{{siBg}};color:{{siFg}};font:600 14px 'Noto Sans Sinhala',system-ui,sans-serif;cursor:pointer">සිංහල</button>
+      </div>
+      <sc-if value="{{isAuth}}" hint-placeholder-val="{{ false }}">
+        <div style="display:inline-flex;align-items:center;gap:10px;margin-left:8px;padding-left:12px;border-left:1px solid #475569">
+          <div style="width:36px;height:36px;border-radius:50%;background:#0284C7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.2)" title="{{userInfo.name}}">
+            {{userInfo.initials}}
+          </div>
+          <div style="display:flex;flex-direction:column;line-height:1.2">
+            <span style="font-size:13px;font-weight:600;color:#F8FAFC">{{userInfo.name}}</span>
+            <span style="font-size:11px;color:#94A3B8">{{userInfo.role}}</span>
+          </div>
+          <button type="button" class="btn btn-danger" onClick="{{logout}}" style="min-height:36px;padding:0 12px;font-size:12px;margin-left:6px;gap:6px" title="{{t.signOut}}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>{{t.signOut}}</span>
+          </button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{isForm}}" hint-placeholder-val="{{ false }}">
+    <div style="background:#fff;border-bottom:1px solid #E2E8F0;padding:10px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px">
+      <div style="flex:1 1 260px;font-size:13px;color:#475569;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <strong style="color:#1E293B;font-weight:600">{{summary.project}}</strong>
+        <span aria-hidden="true">/</span>
+        <span>{{t.lotLbl}}: <strong style="color:#1E293B;font-weight:600">{{summary.lot}}</strong></span>
+        <span style="padding:2px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:600">{{t.draft}}</span>
+        <sc-if value="{{isEditing}}" hint-placeholder-val="{{ false }}"><span style="padding:2px 10px;border-radius:999px;background:#E0F2FE;color:#075985;font-size:12px;font-weight:600">{{t.editing}}</span></sc-if>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="btn" type="button" onClick="{{save}}">{{t.saveDraft}}</button>
+        <button class="btn" type="button" onClick="{{exportPdf}}">{{t.exportPdf}}</button>
+        <button class="btn btn-primary" type="button" onClick="{{advanceStage}}">{{t.updateStage}}</button>
+      </div>
+    </div>
+  </sc-if>
+</header>
+
+<!-- ============ LOGIN / AUTHENTICATION PAGE ============ -->
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{ true }}">
+<main style="flex:1 1 auto;width:100%;max-width:1440px;margin:0 auto;padding:48px 20px;display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 120px)">
+  <div style="width:100%;max-width:460px;background:#fff;border:1px solid #CBD5E1;border-radius:16px;box-shadow:0 20px 40px -12px rgba(15,23,42,0.14);overflow:hidden">
+    <!-- Top banner with emblem -->
+    <div style="background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%);padding:28px 24px;text-align:center;color:#fff;border-bottom:3px solid #0284C7">
+      <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:12px;background:#0284C7;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(2,132,199,0.38)">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21 9 3M20 21 15 3M12 6v3M12 12v3M12 18v3"></path></svg>
+      </div>
+      <h1 style="margin:0;font-size:20px;font-weight:700;line-height:1.3">{{t.loginTitle}}</h1>
+      <p style="margin:6px 0 0;font-size:12px;color:#94A3B8;line-height:1.4">{{t.loginSub}}</p>
+    </div>
+
+    <!-- Login form fields -->
+    <div style="padding:28px 24px;display:flex;flex-direction:column;gap:18px">
+      <sc-if value="{{hasLoginErr}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="padding:10px 14px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:13px;display:flex;align-items:center;gap:8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span>{{loginErr}}</span>
+        </div>
+      </sc-if>
+
+      <!-- Email / Username -->
+      <label style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#334155">{{t.emailLbl}}</span>
+        <div style="position:relative;display:flex;align-items:center">
+          <svg style="position:absolute;left:12px;pointer-events:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <input class="inp" type="text" style="padding-left:38px" placeholder="{{t.emailPh}}" value="{{loginEmail}}" onChange="{{onLoginEmail}}" onInput="{{onLoginEmail}}" onKeyDown="{{onLoginKeyDown}}">
+        </div>
+      </label>
+
+      <!-- Password -->
+      <label style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#334155">{{t.passLbl}}</span>
+        <div style="position:relative;display:flex;align-items:center">
+          <svg style="position:absolute;left:12px;pointer-events:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <input class="inp" type="{{passInputType}}" style="padding-left:38px;padding-right:42px" placeholder="{{t.passPh}}" value="{{loginPassword}}" onChange="{{onLoginPassword}}" onInput="{{onLoginPassword}}" onKeyDown="{{onLoginKeyDown}}">
+          <button type="button" onClick="{{toggleShowPass}}" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;color:#64748B;padding:4px;display:flex;align-items:center;justify-content:center" aria-label="Toggle password visibility">
+            <sc-if value="{{showPass}}" hint-placeholder-val="{{ false }}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            </sc-if>
+            <sc-if value="{{hidePass}}" hint-placeholder-val="{{ true }}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </sc-if>
+          </button>
+        </div>
+      </label>
+
+      <!-- Role / Designation -->
+      <label style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#334155">{{t.roleLbl}}</span>
+        <select class="inp" value="{{loginRole}}" onChange="{{onLoginRole}}">
+          <option value="subject_1">{{t.roleSub1}}</option>
+          <option value="subject_2">{{t.roleSub2}}</option>
+          <option value="subject_3">{{t.roleSub3}}</option>
+          <option value="subject_4">{{t.roleSub4}}</option>
+          <option value="subject_5">{{t.roleSub5}}</option>
+          <option value="subject_6">{{t.roleSub6}}</option>
+          <option value="subject_7">{{t.roleSub7}}</option>
+          <option value="subject_8">{{t.roleSub8}}</option>
+          <option value="additional_secretary">{{t.roleAddSec}}</option>
+          <option value="senior_assistant_secretary">{{t.roleSenAddSec}}</option>
+          <option value="admin">{{t.roleAdmin}}</option>
+        </select>
+      </label>
+
+      <!-- Remember me -->
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#475569;cursor:pointer;user-select:none">
+        <input type="checkbox" checked="{{loginRemember}}" onChange="{{toggleRemember}}" style="width:16px;height:16px;accent-color:#0284C7;cursor:pointer">
+        <span>{{t.rememberMe}}</span>
+      </label>
+
+      <!-- Submit button -->
+      <button class="btn btn-primary" type="button" onClick="{{submitLogin}}" disabled="{{loginLoading}}" style="min-height:46px;justify-content:center;font-size:15px;font-weight:600;width:100%">
+        <span>{{signInText}}</span>
+      </button>
+
+      <!-- Quick Demo Login buttons -->
+      <div style="border-top:1px dashed #CBD5E1;padding-top:16px;margin-top:2px">
+        <div style="font-size:12px;font-weight:600;color:#64748B;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">{{t.quickLogin}}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-info" onClick="{{quickOfficer}}" style="flex:1 1 180px;min-height:38px;font-size:12px;justify-content:center">
+            <span>👤 {{t.roleSub1}}</span>
+          </button>
+          <button type="button" class="btn btn-info" onClick="{{quickAdmin}}" style="flex:1 1 180px;min-height:38px;font-size:12px;justify-content:center">
+            <span>👁️ {{t.roleAddSec}}</span>
+          </button>
+          <button type="button" class="btn btn-info" onClick="{{quickSysAdmin}}" style="flex:1 1 180px;min-height:38px;font-size:12px;justify-content:center">
+            <span>⚡ {{t.roleAdmin}}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Security Notice -->
+      <div style="font-size:11px;color:#94A3B8;text-align:center;line-height:1.4;margin-top:2px">
+        {{t.securityNotice}}
+      </div>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<!-- ============ RECORDS LIST PAGE ============ -->
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<main style="flex:1 1 auto;width:100%;max-width:1440px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px">
+    <div style="flex:1 1 360px">
+      <h1 style="margin:0;font-size:26px;line-height:1.3;font-weight:700">{{t.listTitle}}</h1>
+      <p style="margin:4px 0 0;font-size:14px;color:#475569;line-height:1.5;max-width:70ch">{{t.listSub}}</p>
+    </div>
+    <sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}">
+      <button class="btn btn-primary" type="button" onClick="{{goNew}}">+ {{t.tabNew}}</button>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="padding:12px 16px;border-radius:8px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:14px;font-weight:500">{{t.savedToast}}</div>
+  </sc-if>
+
+  <div style="display:flex;flex-wrap:wrap;gap:12px">
+    <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+      <div style="flex:1 1 180px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px 18px">
+        <div style="font-size:12px;color:#475569">{{k.label}}</div>
+        <div style="font-size:28px;font-weight:700;line-height:1.2;color:#1E293B">{{k.value}}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+    <label style="flex:3 1 320px;position:relative;display:block">
+      <span style="position:absolute;left:-9999px">{{t.searchPh}}</span>
+      <svg style="position:absolute;left:12px;top:13px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input class="inp" type="text" style="padding-left:38px" placeholder="{{t.searchPh}}" value="{{q}}" onChange="{{onQuery}}" onInput="{{onQuery}}">
+    </label>
+    <label style="flex:1 1 200px;display:block">
+      <span style="position:absolute;left:-9999px">{{t.colStatus}}</span>
+      <select class="inp" value="{{statusVal}}" onChange="{{onStatus}}">
+        <option value="all">{{t.statusAll}}</option>
+        <option value="draft">{{t.draft}}</option>
+        <option value="complete">{{t.complete}}</option>
+      </select>
+    </label>
+    <div style="flex:1 1 200px;font-size:13px;color:#475569" role="status">{{t.countText}}</div>
+  </div>
+
+  <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">
+    <div style="overflow-x:auto">
+      <div role="table" aria-label="{{t.listTitle}}" style="min-width:1180px;font-size:14px">
+        <div role="row" style="display:grid;grid-template-columns:minmax(200px,2fr) minmax(90px,1fr) minmax(140px,1.6fr) minmax(90px,1fr) minmax(130px,1.2fr) minmax(120px,1.1fr) minmax(90px,.8fr) minmax(100px,1fr) minmax(250px,1.8fr);column-gap:12px;align-items:start;padding:12px 20px;background:#F1F5F9;color:#334155;font-size:12px;font-weight:600;letter-spacing:.03em">
+          <div role="columnheader">{{t.colProject}}</div>
+          <div role="columnheader">{{t.colLot}}</div>
+          <div role="columnheader">{{t.colOwners}}</div>
+          <div role="columnheader">{{t.colDistrict}}</div>
+          <div role="columnheader">{{t.colProgress}}</div>
+          <div role="columnheader">{{t.colStatus}}</div>
+          <div role="columnheader">{{t.colFiles}}</div>
+          <div role="columnheader">{{t.colSaved}}</div>
+          <div role="columnheader" style="text-align:right">{{t.colActions}}</div>
+        </div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+          <div role="row" style="display:grid;grid-template-columns:minmax(200px,2fr) minmax(90px,1fr) minmax(140px,1.6fr) minmax(90px,1fr) minmax(130px,1.2fr) minmax(120px,1.1fr) minmax(90px,.8fr) minmax(100px,1fr) minmax(250px,1.8fr);column-gap:12px;align-items:start;padding:14px 20px;border-top:1px solid #E2E8F0">
+            <div role="cell"><div style="font-weight:600;line-height:1.4">{{r.project}}</div><div style="font-size:12px;color:#475569;margin-top:2px;font-family:'IBM Plex Mono',monospace">{{r.rda}}</div></div>
+            <div role="cell" style="font-weight:600">{{r.lot}}</div>
+            <div role="cell" style="line-height:1.5">{{r.owners}}</div>
+            <div role="cell">{{r.district}}</div>
+            <div role="cell"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1 1 auto;height:6px;border-radius:3px;background:#E2E8F0;overflow:hidden" aria-hidden="true"><span style="display:block;height:100%;width:{{r.pct}}%;background:#0284C7"></span></span><span style="font-size:13px;font-family:'IBM Plex Mono',monospace;color:#334155">{{r.pct}}%</span></div></div>
+            <div role="cell"><span style="padding:2px 10px;border-radius:999px;background:{{r.bg}};color:{{r.fg}};font-size:12px;font-weight:600;white-space:nowrap">{{r.status}}</span><sc-if value="{{r.sample}}" hint-placeholder-val="{{ false }}"><span style="margin-left:6px;padding:2px 8px;border-radius:999px;background:#E2E8F0;color:#334155;font-size:11px;font-weight:600">{{t.sample}}</span></sc-if></div>
+            <div role="cell" style="color:#334155">{{r.files}}</div>
+            <div role="cell" style="color:#475569">{{r.saved}}</div>
+            <div role="cell" style="text-align:right;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">
+              <sc-if value="{{r.idle}}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="btn btn-primary" style="min-height:40px;padding:0 12px;font-size:13px" onClick="{{r.view}}">{{t.view}}</button>
+                <sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}">
+                  <button type="button" class="btn" style="min-height:40px;padding:0 12px;font-size:13px" onClick="{{r.edit}}">{{t.edit}}</button>
+                  <button type="button" class="btn btn-danger" style="min-height:40px;padding:0 12px;font-size:13px" onClick="{{r.ask}}">{{t.del}}</button>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{r.confirming}}" hint-placeholder-val="{{ false }}">
+                <button type="button" class="btn btn-danger" style="min-height:40px;padding:0 12px;font-size:13px" onClick="{{r.doDelete}}">{{t.confirmDel}}</button>
+                <button type="button" class="btn" style="min-height:40px;padding:0 12px;font-size:13px" onClick="{{r.cancel}}">{{t.cancel}}</button>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:40px 20px;text-align:center;color:#475569;font-size:14px">{{t.emptyText}}</div>
+    </sc-if>
+  </div>
+  <p style="margin:0;font-size:12px;color:#475569">{{t.storageNote}}</p>
+</main>
+</sc-if>
+
+<!-- ============ AUDIT LOG PAGE ============ -->
+<sc-if value="{{isAudit}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1 1 auto;width:100%;max-width:1440px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px">
+    <div style="flex:1 1 360px">
+      <h1 style="margin:0;font-size:26px;line-height:1.3;font-weight:700">{{t.auditTitle}}</h1>
+      <p style="margin:4px 0 0;font-size:14px;color:#475569;line-height:1.5;max-width:75ch">{{t.auditSub}}</p>
+    </div>
+    <button class="btn" type="button" onClick="{{goList}}">← {{t.backToList}}</button>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+    <label style="flex:2 1 280px;position:relative;display:block">
+      <span style="position:absolute;left:-9999px">{{t.auditSearchPh}}</span>
+      <svg style="position:absolute;left:12px;top:13px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input class="inp" type="text" style="padding-left:38px" placeholder="{{t.auditSearchPh}}" value="{{auditQ}}" onChange="{{onAuditQuery}}" onInput="{{onAuditQuery}}">
+    </label>
+    <label style="flex:1 1 200px;display:block">
+      <span style="position:absolute;left:-9999px">{{t.colAction}}</span>
+      <select class="inp" value="{{auditActionVal}}" onChange="{{onAuditAction}}">
+        <option value="all">{{t.auditAll}}</option>
+        <option value="create">{{t.actCreate}}</option>
+        <option value="update">{{t.actUpdate}}</option>
+        <option value="delete">{{t.actDelete}}</option>
+        <option value="upload">{{t.actUpload}}</option>
+        <option value="login">{{t.actLogin}}</option>
+        <option value="logout">{{t.actLogout}}</option>
+      </select>
+    </label>
+    <div style="flex:1 1 200px;font-size:13px;color:#475569" role="status">{{auditCountText}}</div>
+  </div>
+
+  <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">
+    <div style="overflow-x:auto">
+      <div role="table" style="min-width:960px;font-size:14px">
+        <div role="row" style="display:grid;grid-template-columns:165px 140px 180px 130px minmax(180px,1.3fr) minmax(220px,1.8fr);column-gap:12px;align-items:center;padding:12px 16px;background:#F1F5F9;color:#334155;font-size:12px;font-weight:600;letter-spacing:.03em">
+          <div role="columnheader">{{t.colTime}}</div>
+          <div role="columnheader">{{t.colUserNic}}</div>
+          <div role="columnheader">{{t.colRole}}</div>
+          <div role="columnheader">{{t.colAction}}</div>
+          <div role="columnheader">{{t.colTarget}}</div>
+          <div role="columnheader">{{t.colDetails}}</div>
+        </div>
+        <sc-for list="{{auditRows}}" as="a" hint-placeholder-count="3">
+          <div role="row" style="display:grid;grid-template-columns:165px 140px 180px 130px minmax(180px,1.3fr) minmax(220px,1.8fr);column-gap:12px;align-items:center;padding:14px 16px;border-top:1px solid #E2E8F0">
+            <div role="cell" style="font-size:12px;color:#475569;font-family:'IBM Plex Mono',monospace">{{a.time}}</div>
+            <div role="cell" style="font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:13px">{{a.nic}}</div>
+            <div role="cell" style="font-size:13px;color:#334155">{{a.role}}</div>
+            <div role="cell"><span style="padding:2px 10px;border-radius:999px;background:{{a.bg}};color:{{a.fg}};font-size:12px;font-weight:600;white-space:nowrap">{{a.actionLabel}}</span></div>
+            <div role="cell" style="font-weight:500;color:#1E293B;line-height:1.4">{{a.target}}</div>
+            <div role="cell" style="font-size:13px;color:#475569;line-height:1.4">{{a.details}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <sc-if value="{{noAuditRows}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:40px 20px;text-align:center;color:#475569;font-size:14px">{{t.auditEmpty}}</div>
+    </sc-if>
+  </div>
+</main>
+</sc-if>
+
+<!-- ============ USER MANAGEMENT PAGE (ADMIN) ============ -->
+<sc-if value="{{isUsers}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1 1 auto;width:100%;max-width:1200px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px">
+    <div style="flex:1 1 360px">
+      <h1 style="margin:0;font-size:26px;line-height:1.3;font-weight:700">{{t.usersTitle}}</h1>
+      <p style="margin:4px 0 0;font-size:14px;color:#475569;line-height:1.5;max-width:75ch">{{t.usersSub}}</p>
+    </div>
+    <button class="btn" type="button" onClick="{{goList}}">← {{t.backToList}}</button>
+  </div>
+
+  <sc-if value="{{hasUserToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="padding:12px 16px;border-radius:8px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:14px;font-weight:500">{{userToastText}}</div>
+  </sc-if>
+
+  <!-- Create User Card -->
+  <section style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px">
+    <h2 style="margin:0;font-size:18px;font-weight:600;color:#0F172A">{{t.createUserTitle}}</h2>
+    <sc-if value="{{hasUserFormErr}}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="padding:10px 14px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:13px">{{userFormErr}}</div>
+    </sc-if>
+    <div style="display:flex;flex-wrap:wrap;gap:14px">
+      <label style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#334155">{{t.userNameLbl}}</span>
+        <input class="inp" type="text" placeholder="{{t.userNamePh}}" value="{{newUserName}}" onChange="{{onNewUserName}}" onInput="{{onNewUserName}}">
+      </label>
+      <label style="flex:1 1 200px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#334155">{{t.emailLbl}}</span>
+        <input class="inp" type="text" placeholder="{{t.emailPh}}" value="{{newUserNic}}" onChange="{{onNewUserNic}}" onInput="{{onNewUserNic}}">
+      </label>
+      <label style="flex:1 1 180px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#334155">{{t.passLbl}}</span>
+        <input class="inp" type="text" placeholder="{{t.newPassPh}}" value="{{newUserPass}}" onChange="{{onNewUserPass}}" onInput="{{onNewUserPass}}">
+      </label>
+      <label style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#334155">{{t.roleLbl}}</span>
+        <select class="inp" value="{{newUserRole}}" onChange="{{onNewUserRole}}">
+          <option value="subject_1">{{t.roleSub1}}</option>
+          <option value="subject_2">{{t.roleSub2}}</option>
+          <option value="subject_3">{{t.roleSub3}}</option>
+          <option value="subject_4">{{t.roleSub4}}</option>
+          <option value="subject_5">{{t.roleSub5}}</option>
+          <option value="subject_6">{{t.roleSub6}}</option>
+          <option value="subject_7">{{t.roleSub7}}</option>
+          <option value="subject_8">{{t.roleSub8}}</option>
+          <option value="additional_secretary">{{t.roleAddSec}}</option>
+          <option value="senior_assistant_secretary">{{t.roleSenAddSec}}</option>
+          <option value="admin">{{t.roleAdmin}}</option>
+        </select>
+      </label>
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button type="button" class="btn btn-primary" onClick="{{createUser}}">+ {{t.createUserBtn}}</button>
+    </div>
+  </section>
+
+  <!-- Users Table -->
+  <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">
+    <div style="overflow-x:auto">
+      <div role="table" style="min-width:780px;font-size:14px">
+        <div role="row" style="display:grid;grid-template-columns:minmax(160px,1.2fr) 150px minmax(200px,1.4fr) 110px 180px;column-gap:12px;align-items:center;padding:12px 16px;background:#F1F5F9;color:#334155;font-size:12px;font-weight:600;letter-spacing:.03em">
+          <div role="columnheader">{{t.userNameLbl}}</div>
+          <div role="columnheader">{{t.colUserNic}}</div>
+          <div role="columnheader">{{t.colRole}}</div>
+          <div role="columnheader">{{t.colStatus}}</div>
+          <div role="columnheader" style="text-align:right">{{t.colActions}}</div>
+        </div>
+        <sc-for list="{{userRows}}" as="u" hint-placeholder-count="4">
+          <div role="row" style="display:grid;grid-template-columns:minmax(160px,1.2fr) 150px minmax(200px,1.4fr) 110px 180px;column-gap:12px;align-items:center;padding:14px 16px;border-top:1px solid #E2E8F0">
+            <div role="cell" style="font-weight:600;color:#1E293B">{{u.name}}</div>
+            <div role="cell" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#334155">{{u.nic}}</div>
+            <div role="cell" style="font-size:13px;color:#334155">{{u.role}}</div>
+            <div role="cell"><span style="padding:2px 10px;border-radius:999px;background:{{u.bg}};color:{{u.fg}};font-size:12px;font-weight:600">{{u.status}}</span></div>
+            <div role="cell" style="display:flex;gap:6px;justify-content:flex-end">
+              <sc-if value="{{u.canModify}}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="btn" onClick="{{u.toggleActive}}" style="min-height:36px;padding:0 10px;font-size:12px">{{u.toggleLabel}}</button>
+                <button type="button" class="btn btn-danger" onClick="{{u.remove}}" style="min-height:36px;padding:0 10px;font-size:12px">{{t.del}}</button>
+              </sc-if>
+              <sc-if value="{{u.isSelf}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;color:#64748B">{{t.currentUser}}</span>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<!-- ============ RECORD DETAIL PAGE ============ -->
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<main style="flex:1 1 auto;width:100%;max-width:1200px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px">
+  <sc-if value="{{hasUploadErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 14px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:14px">{{uploadErrText}}</div></sc-if>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+    <button class="btn" type="button" onClick="{{goList}}">← {{t.backToList}}</button>
+    <span style="flex:1 1 auto"></span>
+    <sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}">
+      <button class="btn btn-primary" type="button" onClick="{{detail.edit}}">{{t.edit}}</button>
+    </sc-if>
+  </div>
+  <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center">
+    <div style="flex:2 1 320px;min-width:0">
+      <h1 style="margin:0;font-size:24px;line-height:1.3;font-weight:700">{{detail.project}}</h1>
+      <div style="margin-top:4px;font-size:13px;color:#475569;font-family:'IBM Plex Mono',monospace">{{detail.rda}}</div>
+    </div>
+    <div style="flex:1 1 140px"><div style="font-size:12px;color:#475569">{{t.lotLbl}}</div><div style="font-size:18px;font-weight:600">{{detail.lot}}</div></div>
+    <div style="flex:1 1 180px"><div style="font-size:12px;color:#475569">{{t.stage}}</div><div style="font-size:14px;font-weight:600">{{detail.stage}}</div></div>
+    <div style="flex:1 1 180px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="padding:2px 10px;border-radius:999px;background:{{detail.bg}};color:{{detail.fg}};font-size:12px;font-weight:600">{{detail.status}}</span><span style="font-size:13px;font-family:'IBM Plex Mono',monospace">{{detail.pct}}%</span></div>
+      <div style="height:6px;border-radius:3px;background:#E2E8F0;overflow:hidden" aria-hidden="true"><div style="height:100%;width:{{detail.pct}}%;background:#0284C7"></div></div>
+    </div>
+  </div>
+
+  <sc-for list="{{detail.sections}}" as="sec" hint-placeholder-count="6">
+    <section style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden">
+      <h2 style="margin:0;padding:14px 20px;font-size:16px;font-weight:600;background:#F8FAFC;border-bottom:1px solid #E2E8F0">{{sec.title}}</h2>
+      <sc-for list="{{sec.fields}}" as="f" hint-placeholder-count="4">
+        <div style="padding:14px 20px;border-top:1px solid #F1F5F9;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-start">
+          <div style="flex:1 1 260px;font-size:14px;font-weight:600;line-height:1.4;color:#334155">{{f.label}}</div>
+          <div style="flex:2 1 320px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14px">
+            <sc-for list="{{f.lines}}" as="ln" hint-placeholder-count="1">
+              <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><span style="color:#64748B;min-width:96px">{{ln.k}}</span><span style="font-weight:500;color:{{ln.color}};overflow-wrap:anywhere">{{ln.v}}</span><sc-if value="{{ln.hasUrl}}" hint-placeholder-val="{{ false }}"><div style="display:inline-flex;align-items:center;gap:6px"><button type="button" class="btn btn-info" onClick="{{ln.view}}" style="min-height:34px;padding:0 10px;font-size:12px" title="{{t.viewDoc}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>{{t.view}}</span></button><button type="button" class="btn btn-success" onClick="{{ln.download}}" style="min-height:34px;padding:0 10px;font-size:12px" title="{{t.downloadDoc}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>{{t.download}}</span></button></div></sc-if></div>
+            </sc-for>
+          </div>
+          <span style="padding:2px 10px;border-radius:999px;background:{{f.chipBg}};color:{{f.chipFg}};font-size:12px;font-weight:600;white-space:nowrap">{{f.chipLabel}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </sc-for>
+</main>
+</sc-if>
+
+<!-- ============ MULTI-STEP FORM PAGE ============ -->
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px;padding:24px;width:100%;max-width:1440px;margin:0 auto">
+
+  <!-- STEPPER -->
+  <aside style="flex:0 0 264px;display:flex;flex-direction:column;gap:16px">
+    <nav aria-label="{{t.modules}}" style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px">
+      <div style="padding:6px 12px 10px;font-size:12px;font-weight:600;letter-spacing:.04em;color:#475569">{{t.modules}}</div>
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+        <button type="button" class="stepbtn" onClick="{{s.go}}" aria-current="{{s.current}}" style="background:{{s.bg}}">
+          <span style="width:28px;height:28px;border-radius:50%;background:{{s.dotBg}};color:{{s.dotFg}};display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:0 0 auto">{{s.num}}</span>
+          <span style="flex:1 1 auto;line-height:1.35">{{s.short}}</span>
+          <span style="font-size:12px;color:#475569;font-family:'IBM Plex Mono',monospace">{{s.filled}}/{{s.total}}</span>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px">
+      <div style="font-size:12px;font-weight:600;letter-spacing:.04em;color:#475569">{{t.fieldStatus}}</div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="padding:2px 10px;border-radius:999px;background:#D1FAE5;color:#065F46;font-size:12px;font-weight:600">{{t.filled}}</span><span style="color:#475569">{{t.legendFilled}}</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="padding:2px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:600">{{t.pending}}</span><span style="color:#475569">{{t.legendPending}}</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="padding:2px 10px;border-radius:999px;background:#E2E8F0;color:#334155;font-size:12px;font-weight:600">{{t.na}}</span><span style="color:#475569">{{t.legendNa}}</span></div>
+      <div style="color:#475569;line-height:1.5">{{t.legendNote}}</div>
+    </div>
+  </aside>
+
+  <!-- CURRENT STEP -->
+  <main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div style="font-size:13px;font-weight:600;color:#0369A1">{{stepOfText}}</div>
+      <h1 style="margin:0;font-size:26px;line-height:1.3;font-weight:700">{{curTitle}}</h1>
+      <p style="margin:0;font-size:14px;color:#475569;line-height:1.5;max-width:70ch">{{curBlurb}}</p>
+      <sc-if value="{{uploading}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:8px;padding:10px 14px;border-radius:8px;background:#E0F2FE;color:#075985;font-size:14px">{{t.uploadingMsg}}</div></sc-if>
+      <sc-if value="{{hasUploadErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:8px;padding:10px 14px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:14px">{{uploadErrText}}</div></sc-if>
+    </div>
+
+    <sc-if value="{{isFieldStep}}" hint-placeholder-val="{{ true }}">
+    <section style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:20px;display:flex;flex-wrap:wrap;gap:20px 24px">
+      <sc-for list="{{fields}}" as="f" hint-placeholder-count="4">
+        <div style="flex:{{f.basis}};min-width:0;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:14px;font-weight:600;color:#1E293B;line-height:1.4">{{f.label}}</span>
+            <button type="button" title="{{f.tip}}" aria-label="{{f.label}}: {{f.tip}}" style="width:22px;height:22px;border-radius:50%;border:1px solid #94A3B8;background:#fff;color:#475569;font:italic 600 12px Georgia,serif;display:inline-flex;align-items:center;justify-content:center;cursor:help;padding:0;flex:0 0 auto">i</button>
+            <span style="flex:1 1 auto"></span>
+            <button type="button" onClick="{{f.cycle}}" title="{{t.changeStatus}}" style="min-height:30px;padding:2px 12px;border-radius:999px;border:0;background:{{f.chipBg}};color:{{f.chipFg}};font:600 12px 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif;cursor:pointer">{{f.chipLabel}}</button>
+          </div>
+
+          <sc-if value="{{f.isText}}" hint-placeholder-val="{{ false }}">
+            <input class="inp" type="text" placeholder="{{f.ph}}" value="{{f.a.v}}" onChange="{{f.a.on}}" aria-label="{{f.label}}">
+          </sc-if>
+
+          <sc-if value="{{f.isList}}" hint-placeholder-val="{{ false }}">
+            <input class="inp" type="text" list="{{f.listId}}" placeholder="{{f.ph}}" value="{{f.a.v}}" onChange="{{f.a.on}}" aria-label="{{f.label}}">
+          </sc-if>
+
+          <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <select class="inp" value="{{f.selectVal}}" onChange="{{f.onSelect}}" aria-label="{{f.label}}">
+                <option value="">{{f.ph}}</option>
+                <sc-for list="{{f.options}}" as="opt" hint-placeholder-count="5">
+                  <option value="{{opt.val}}">{{opt.txt}}</option>
+                </sc-for>
+              </select>
+              <sc-if value="{{f.isCustom}}" hint-placeholder-val="{{ false }}">
+                <input class="inp" type="text" placeholder="{{f.customPh}}" value="{{f.a.v}}" onChange="{{f.a.on}}" aria-label="{{f.label}}">
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}">
+            <input class="inp" type="date" value="{{f.a.v}}" onChange="{{f.a.on}}" aria-label="{{f.label}}" style="max-width:260px">
+          </sc-if>
+
+          <sc-if value="{{f.isMoney}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:12px">
+              <div style="flex:1 1 200px;position:relative">
+                <span style="position:absolute;left:12px;top:12px;font-size:13px;font-weight:600;color:#475569">LKR</span>
+                <input class="inp" type="text" inputmode="decimal" placeholder="0.00" value="{{f.a.v}}" onChange="{{f.a.on}}" aria-label="{{f.label}}" style="padding-left:52px;font-family:'IBM Plex Mono',monospace">
+              </div>
+              <sc-if value="{{f.hasDate}}" hint-placeholder-val="{{ true }}">
+                <input class="inp" type="date" value="{{f.b.v}}" onChange="{{f.b.on}}" aria-label="{{f.label}} ({{t.date}})" style="flex:1 1 180px;width:auto">
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{f.isTextDate}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:12px">
+              <input class="inp" type="text" placeholder="{{f.ph}}" value="{{f.a.v}}" onChange="{{f.a.on}}" aria-label="{{f.label}}" style="flex:2 1 220px;width:auto">
+              <input class="inp" type="date" value="{{f.b.v}}" onChange="{{f.b.on}}" aria-label="{{f.label}} ({{t.date}})" style="flex:1 1 180px;width:auto">
+            </div>
+          </sc-if>
+
+          <sc-if value="{{f.isDoc}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">
+              <input class="inp" type="text" placeholder="{{f.ph}}" value="{{f.a.v}}" onChange="{{f.a.on}}" aria-label="{{f.label}}" style="flex:1 1 180px;width:auto">
+              <input class="inp" type="date" value="{{f.b.v}}" onChange="{{f.b.on}}" aria-label="{{f.label}} ({{t.date}})" style="flex:1 1 160px;width:auto">
+              <label class="filebtn" style="flex:1.5 1 240px;min-height:44px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px dashed {{f.fileBd}};background:{{f.fileBg}};border-radius:8px;color:#334155;font-size:13px">
+                <input type="file" accept=".pdf,image/*,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx" onChange="{{f.pickFile}}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>
+                <span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{f.fileText}}</span>
+              </label>
+              <sc-if value="{{f.hasUrl}}" hint-placeholder-val="{{ false }}">
+                <div style="display:inline-flex;align-items:center;gap:6px">
+                  <button type="button" class="btn btn-info" onClick="{{f.view}}" style="padding:0 12px;min-height:44px;font-size:13px" title="{{t.viewDoc}}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span>{{t.view}}</span>
+                  </button>
+                  <button type="button" class="btn btn-success" onClick="{{f.download}}" style="padding:0 12px;min-height:44px;font-size:13px" title="{{t.downloadDoc}}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>{{t.download}}</span>
+                  </button>
+                  <button type="button" class="btn btn-danger" onClick="{{f.removeFile}}" style="padding:0 10px;min-height:44px;min-width:36px;font-size:13px" title="{{t.removeFile}}">✕</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{f.isFile}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">
+              <label class="filebtn" style="flex:1 1 220px;min-height:44px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px dashed {{f.fileBd}};background:{{f.fileBg}};border-radius:8px;color:#334155;font-size:13px">
+                <input type="file" accept=".pdf,image/*,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx" onChange="{{f.pickFile}}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>
+                <span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{f.fileText}}</span>
+              </label>
+              <sc-if value="{{f.hasUrl}}" hint-placeholder-val="{{ false }}">
+                <div style="display:inline-flex;align-items:center;gap:6px">
+                  <button type="button" class="btn btn-info" onClick="{{f.view}}" style="padding:0 12px;min-height:44px;font-size:13px" title="{{t.viewDoc}}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span>{{t.view}}</span>
+                  </button>
+                  <button type="button" class="btn btn-success" onClick="{{f.download}}" style="padding:0 12px;min-height:44px;font-size:13px" title="{{t.downloadDoc}}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>{{t.download}}</span>
+                  </button>
+                  <button type="button" class="btn btn-danger" onClick="{{f.removeFile}}" style="padding:0 10px;min-height:44px;min-width:36px;font-size:13px" title="{{t.removeFile}}">✕</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{f.isExtent}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+              <label style="flex:1 1 140px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569">{{t.hectares}}<input class="inp" type="text" inputmode="decimal" value="{{f.a.v}}" onChange="{{f.a.on}}" style="font-family:'IBM Plex Mono',monospace"></label>
+              <label style="flex:1 1 140px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569">{{t.perches}}<input class="inp" type="text" inputmode="decimal" value="{{f.b.v}}" onChange="{{f.b.on}}" style="font-family:'IBM Plex Mono',monospace"></label>
+              <label style="flex:1 1 140px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569">{{t.sqm}}<input class="inp" type="text" inputmode="decimal" value="{{f.c.v}}" onChange="{{f.c.on}}" style="font-family:'IBM Plex Mono',monospace"></label>
+            </div>
+            <span style="font-size:12px;color:#475569">{{t.extentHelp}}</span>
+          </sc-if>
+
+          <sc-if value="{{f.isUse}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{uses}}" as="u" hint-placeholder-count="5">
+                <button type="button" onClick="{{u.pick}}" aria-pressed="{{u.on}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid {{u.bd}};background:{{u.bg}};color:{{u.fg}};font:500 14px 'IBM Plex Sans','Noto Sans Sinhala',system-ui,sans-serif;cursor:pointer">{{u.name}}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{f.isOwners}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{owners}}" as="o" hint-placeholder-count="1">
+                <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px;border:1px solid #E2E8F0;border-radius:8px;background:#FCFDFE">
+                  <span style="font-size:12px;font-weight:600;color:#475569;min-width:72px">{{o.label}}</span>
+                  <input class="inp" type="text" placeholder="{{t.ownerName}}" value="{{o.name.v}}" onChange="{{o.name.on}}" aria-label="{{o.label}} – {{t.ownerName}}" style="flex:2 1 200px;width:auto">
+                  <input class="inp" type="text" placeholder="{{t.ownerNic}}" value="{{o.nic.v}}" onChange="{{o.nic.on}}" aria-label="{{o.label}} – {{t.ownerNic}}" style="flex:1 1 140px;width:auto">
+                  <input class="inp" type="tel" placeholder="{{t.ownerPhone}}" value="{{o.phone.v}}" onChange="{{o.phone.on}}" aria-label="{{o.label}} – {{t.ownerPhone}}" style="flex:1 1 140px;width:auto">
+                  <input class="inp" type="text" placeholder="{{t.ownerAddr}}" value="{{o.addr.v}}" onChange="{{o.addr.on}}" aria-label="{{o.label}} – {{t.ownerAddr}}" style="flex:2 1 220px;width:auto">
+                  <sc-if value="{{o.canRemove}}" hint-placeholder-val="{{ false }}">
+                    <button type="button" class="btn btn-danger" style="min-height:40px;padding:0 12px;font-size:13px" onClick="{{o.remove}}">{{t.remove}}</button>
+                  </sc-if>
+                </div>
+              </sc-for>
+              <div><button type="button" class="btn" onClick="{{addOwner}}" style="color:#0369A1;border-color:#7DD3FC;background:#F0F9FF">{{t.addOwner}}</button></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+    </sc-if>
+  </main>
+
+  <!-- SUMMARY -->
+  <aside style="flex:1 1 300px;max-width:340px;min-width:280px;position:sticky;top:132px;align-self:flex-start;display:flex;flex-direction:column;gap:16px">
+    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div style="position:relative;width:104px;height:104px;flex:0 0 auto" role="img" aria-label="{{pct}}%">
+          <svg width="104" height="104" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#E2E8F0" stroke-width="12"></circle>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#0284C7" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="{{ringOffset}}" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <span style="font-size:24px;font-weight:700;line-height:1">{{pct}}%</span>
+            <span style="font-size:11px;color:#475569;margin-top:2px">{{t.complete}}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+          <div style="font-weight:600;font-size:14px">{{t.sumInfo}}</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#059669"></span>{{nFilled}} {{t.filled}}</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#D97706"></span>{{nPending}} {{t.pending}}</div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#64748B"></span>{{nNa}} {{t.na}}</div>
+        </div>
+      </div>
+      <div style="height:1px;background:#E2E8F0"></div>
+      <dl style="margin:0;display:flex;flex-direction:column;gap:12px;font-size:14px">
+        <div><dt style="font-size:12px;color:#475569;margin-bottom:2px">{{t.project}}</dt><dd style="margin:0;font-weight:600;line-height:1.4">{{summary.project}}</dd></div>
+        <div><dt style="font-size:12px;color:#475569;margin-bottom:2px">{{t.rda}}</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px">{{summary.rda}}</dd></div>
+        <div><dt style="font-size:12px;color:#475569;margin-bottom:2px">{{t.ministry}}</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:13px">{{summary.ministry}}</dd></div>
+        <div><dt style="font-size:12px;color:#475569;margin-bottom:2px">{{t.lotLbl}}</dt><dd style="margin:0;font-weight:600">{{summary.lot}}</dd></div>
+        <div><dt style="font-size:12px;color:#475569;margin-bottom:6px">{{t.curStatus}}</dt><dd style="margin:0"><span style="padding:2px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:600">{{t.draft}}</span></dd></div>
+        <div>
+          <label for="stage-select" style="display:block;font-size:12px;color:#475569;margin-bottom:6px">{{t.stage}}</label>
+          <select id="stage-select" class="inp" value="{{stageVal}}" onChange="{{onStage}}"><option value="0">{{stg.s0}}</option><option value="1">{{stg.s1}}</option><option value="2">{{stg.s2}}</option><option value="3">{{stg.s3}}</option><option value="4">{{stg.s4}}</option><option value="5">{{stg.s5}}</option><option value="6">{{stg.s6}}</option><option value="7">{{stg.s7}}</option><option value="8">{{stg.s8}}</option><option value="9">{{stg.s9}}</option></select>
+        </div>
+      </dl>
+    </div>
+    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:12px;font-weight:600;letter-spacing:.04em;color:#475569">{{t.progressBy}}</div>
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span>{{s.short}}</span><span style="font-family:'IBM Plex Mono',monospace;color:#334155">{{s.pct}}%</span></div>
+          <div style="height:6px;border-radius:3px;background:#E2E8F0;overflow:hidden" aria-hidden="true"><div style="height:100%;width:{{s.pct}}%;background:#0284C7"></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </aside>
+</div>
+
+<!-- STICKY BOTTOM BAR -->
+<footer style="position:sticky;bottom:0;z-index:20;background:#fff;border-top:1px solid #CBD5E1;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px">
+  <div style="flex:1 1 260px;font-size:13px;color:#475569;line-height:1.5">{{t.footNote}}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <button type="button" class="btn" onClick="{{back}}" disabled="{{backDisabled}}">{{t.back}}</button>
+    <button type="button" class="btn" onClick="{{save}}">{{t.saveDraft}}</button>
+    <sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}">
+      <button type="button" class="btn btn-primary" onClick="{{next}}">{{t.next}}</button>
+    </sc-if>
+    <sc-if value="{{isLast}}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="btn btn-primary" onClick="{{save}}">{{t.saveRecord}}</button>
+    </sc-if>
+  </div>
+</footer>
+</sc-if>
+
+<datalist id="dl-projects"><option value="Port Access Elevated Highway"></option><option value="New Horana Road Expansion"></option></datalist>
+
+  <!-- FILE PREVIEW & DOWNLOAD MODAL -->
+  <sc-if value="{{hasModal}}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.72);backdrop-filter:blur(4px);padding:16px" onClick="{{closeModal}}">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 24px 48px -12px rgba(0,0,0,0.35);width:100%;max-width:960px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #CBD5E1" onClick="{{stopModalProp}}">
+        <!-- Modal Top Bar -->
+        <div style="padding:14px 20px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;gap:12px;background:#F8FAFC;flex-wrap:wrap">
+          <div style="width:36px;height:36px;border-radius:8px;background:#E0F2FE;color:#0284C7;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          </div>
+          <div style="flex:1 1 200px;min-width:0">
+            <div style="font-size:15px;font-weight:600;color:#1E293B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{modal.name}}</div>
+            <div style="font-size:12px;color:#64748B;display:flex;align-items:center;gap:8px">
+              <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#E2E8F0;color:#334155;font-weight:500;font-size:11px">{{modal.typeLabel}}</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="btn btn-primary" onClick="{{modal.download}}" style="min-height:38px;padding:0 14px;font-size:13px;display:inline-flex;align-items:center;gap:6px">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>{{t.download}}</span>
+            </button>
+            <sc-if value="{{modal.hasUrl}}" hint-placeholder-val="{{ false }}">
+              <a href="{{modal.url}}" target="_blank" rel="noopener noreferrer" class="btn" style="min-height:38px;padding:0 14px;font-size:13px;color:#0369A1;text-decoration:none;display:inline-flex;align-items:center;gap:6px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <span>{{t.openTab}}</span>
+              </a>
+            </sc-if>
+            <button type="button" class="btn" onClick="{{closeModal}}" style="min-height:38px;min-width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:#64748B" aria-label="{{t.close}}">✕</button>
+          </div>
+        </div>
+
+        <!-- Modal Body Content -->
+        <div style="flex:1 1 auto;overflow:auto;padding:20px;display:flex;align-items:center;justify-content:center;background:#0F172A0D;min-height:420px;max-height:calc(92vh - 70px)">
+          <sc-if value="{{modal.isImage}}" hint-placeholder-val="{{ false }}">
+            <img src="{{modal.url}}" alt="{{modal.name}}" style="max-width:100%;max-height:75vh;object-fit:contain;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.12);background:#fff">
+          </sc-if>
+          <sc-if value="{{modal.isPdf}}" hint-placeholder-val="{{ false }}">
+            <iframe src="{{modal.url}}" title="{{modal.name}}" style="width:100%;height:75vh;border:1px solid #CBD5E1;border-radius:8px;background:#fff"></iframe>
+          </sc-if>
+          <sc-if value="{{modal.isOther}}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:36px 28px;text-align:center;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
+              <div style="width:56px;height:56px;border-radius:12px;background:#E0F2FE;color:#0284C7;display:flex;align-items:center;justify-content:center">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              </div>
+              <div style="font-size:16px;font-weight:600;color:#1E293B;word-break:break-all">{{modal.name}}</div>
+              <div style="font-size:13px;color:#64748B;line-height:1.5">{{t.previewNotSupported}}</div>
+              <button type="button" class="btn btn-primary" onClick="{{modal.download}}" style="margin-top:6px;min-height:40px;padding:0 18px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>{{t.download}}</span>
+              </button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      user: null,
+      loginEmail: '',
+      loginPassword: '',
+      loginRole: 'subject_1',
+      loginRemember: true,
+      loginErr: '',
+      loginLoading: false,
+      showPass: false,
+      view: 'list',
+      lang: 'en',
+      step: 0,
+      records: [],
+      q: '',
+      status: 'all',
+      auditLogs: [],
+      auditQ: '',
+      auditAction: 'all',
+      users: [],
+      newUserName: '',
+      newUserNic: '',
+      newUserPass: '',
+      newUserRole: 'subject_1',
+      userFormErr: '',
+      userToast: '',
+      toast: false,
+      confirm: '',
+      viewId: '',
+      uploading: false,
+      uploadErr: '',
+      form: this.blank(),
+      modalFile: null
+    };
+  }
+
+  blank() {
+    return { v: {}, st: {}, use: {}, owners: [{ name: '', nic: '', phone: '', addr: '' }], docs: {}, docIds: {}, stage: 0, editId: null };
+  }
+
+  componentDidMount() {
+    let records = null;
+    let auditLogs = null;
+    let users = null;
+    try {
+      const raw = window.localStorage.getItem('rda_land_acq_records_v1');
+      if (raw) { records = JSON.parse(raw); }
+      const aRaw = window.localStorage.getItem('rda_land_acq_audit_v1');
+      if (aRaw) { auditLogs = JSON.parse(aRaw); }
+      const uRaw = window.localStorage.getItem('rda_land_acq_users_v1');
+      if (uRaw) { users = JSON.parse(uRaw); }
+      const lg = window.localStorage.getItem('rda_land_acq_lang');
+      if (lg === 'si' || lg === 'en') { this.setState({ lang: lg }); }
+      const authRaw = window.localStorage.getItem('rda_land_acq_auth');
+      if (authRaw) {
+        const u = JSON.parse(authRaw);
+        if (u && (u.email || u.name)) { this.setState({ user: u }); }
+      }
+    } catch (e) { records = null; auditLogs = null; users = null; }
+    if (!Array.isArray(records)) {
+      records = this.seed();
+      this.persist(records);
+    }
+    if (!Array.isArray(auditLogs)) {
+      auditLogs = this.seedAudit();
+      this.persistAudit(auditLogs);
+    }
+    if (!Array.isArray(users)) {
+      users = this.seedUsers();
+      this.persistUsers(users);
+    }
+    this.setState({ records, auditLogs, users });
+    this._onKey = (e) => {
+      if (e.key === 'Escape' && this.state.modalFile) {
+        this.closeModal();
+      }
+    };
+    window.addEventListener('keydown', this._onKey);
+  }
+
+  componentWillUnmount() {
+    if (this._onKey) {
+      window.removeEventListener('keydown', this._onKey);
+    }
+    if (this.state.modalFile && this.state.modalFile.url && this.state.modalFile.url.startsWith('blob:')) {
+      try { window.URL.revokeObjectURL(this.state.modalFile.url); } catch (e) {}
+    }
+  }
+
+  persist(records) {
+    try { window.localStorage.setItem('rda_land_acq_records_v1', JSON.stringify(records)); } catch (e) { /* storage unavailable */ }
+  }
+
+  persistAudit(auditLogs) {
+    try { window.localStorage.setItem('rda_land_acq_audit_v1', JSON.stringify(auditLogs)); } catch (e) { /* storage unavailable */ }
+  }
+
+  persistUsers(users) {
+    try { window.localStorage.setItem('rda_land_acq_users_v1', JSON.stringify(users)); } catch (e) { /* storage unavailable */ }
+  }
+
+  seedUsers() {
+    return [
+      { id: 'u1', name: 'System Administrator', nic: '198012345678', pass: 'admin123', roleCode: 'admin', active: true, createdAt: Date.now() - 5 * 86400000 },
+      { id: 'u2', name: 'Subject 1 Officer', nic: '199012345678', pass: '123456', roleCode: 'subject_1', active: true, createdAt: Date.now() - 4 * 86400000 },
+      { id: 'u3', name: 'Additional Secretary', nic: '197845612390', pass: '123456', roleCode: 'additional_secretary', active: true, createdAt: Date.now() - 3 * 86400000 },
+      { id: 'u4', name: 'Senior Assistant Secretary', nic: '198234567890', pass: '123456', roleCode: 'senior_assistant_secretary', active: true, createdAt: Date.now() - 2 * 86400000 }
+    ];
+  }
+
+  seedAudit() {
+    const now = Date.now();
+    return [
+      { id: 'au1', ts: now - 3 * 86400000, actorNic: '199012345678', actorRole: 'subject_1', action: 'create', target: 'Port Access Elevated Highway · Lot 14 (RDA/DEV/LA/0142)', details: 'Created initial record in Colombo / Kolonnawa' },
+      { id: 'au2', ts: now - 2 * 86400000, actorNic: '199145678912', actorRole: 'subject_3', action: 'update', target: 'New Horana Road Expansion · Lot 22 (RDA/DEV/LA/0187)', details: 'Updated land extent (0.0800 ha) and owner details' },
+      { id: 'au3', ts: now - 1 * 86400000, actorNic: '198856781234', actorRole: 'subject_2', action: 'upload', target: 'CO_DSO_2026_159_Tracing.pdf', details: 'Uploaded tracing document for Lot 14' }
+    ];
+  }
+
+  logAudit(action, target, details, actorOverride) {
+    const u = actorOverride || this.state.user;
+    const entry = {
+      id: 'au' + Date.now() + Math.random().toString(36).slice(2, 6),
+      ts: Date.now(),
+      actorNic: (u && (u.nic || u.email)) || 'System',
+      actorRole: (u && u.roleCode) || 'subject_1',
+      action,
+      target: target || '—',
+      details: details || ''
+    };
+    const auditLogs = [entry].concat(this.state.auditLogs || []).slice(0, 500);
+    this.persistAudit(auditLogs);
+    this.setState({ auditLogs });
+  }
+
+  seed() {
+    const mk = (id, ago, v, owners, use, stage) => ({
+      id, sample: true, savedAt: Date.now() - ago * 86400000,
+      form: { v, st: {}, use, owners, docs: {}, stage, editId: null }
+    });
+    return [
+      mk('seed1', 3, { 'p1.a': 'Port Access Elevated Highway', 'p2.a': 'Segment 1 – Colombo Port to Peliyagoda', 'p3.a': 'RDA/DEV/LA/0142', 'm1.a': 'CO/DSO/2026/159', 'm1.b': '2026-03-12', 'l1.a': 'Lot 14', 'l2.a': 'Colombo', 'l3.a': 'Kolonnawa', 'l4.a': 'Wellampitiya', 'l5.a': '0.0412', 'l5.b': '16.29', 'l5.c': '412.00', 'n2.a': '2000/00', 'n2.b': '2026-05-08' },
+        [{ name: 'K. A. Perera', nic: '', phone: '', addr: '' }], { Residential: true }, 2),
+      mk('seed2', 6, { 'p1.a': 'New Horana Road Expansion', 'p3.a': 'RDA/DEV/LA/0187', 'l1.a': 'Lot 22', 'l2.a': 'Kalutara', 'l3.a': 'Horana', 'l5.a': '0.0800' },
+        [{ name: 'W. M. Silva', nic: '', phone: '', addr: '' }, { name: 'N. D. Fernando', nic: '', phone: '', addr: '' }], { Paddy: true }, 1),
+      mk('seed3', 9, { 'p1.a': 'Port Access Elevated Highway', 'p3.a': 'RDA/DEV/LA/0142', 'l1.a': 'Lot 15', 'l2.a': 'Colombo', 'l3.a': 'Kolonnawa' },
+        [{ name: 'S. Jayasinghe', nic: '', phone: '', addr: '' }], { Commercial: true }, 0)
+    ];
+  }
+
+  /* ---------- field definitions (bilingual) ---------- */
+  data(L) {
+    const doc = (id, en, si, tipEn, tipSi, ph) => ({ id, kind: 'doc', label: L(en, si), tip: L(tipEn, tipSi), ph: ph });
+    const refPh = L('Reference number', 'යොමු අංකය');
+    const gazPh = L('Gazette number', 'ගැසට් අංකය');
+    const chq = L('Cheque number, bank', 'චෙක්පත් අංකය, බැංකුව');
+    return [
+      { id: 's1', short: L('Project & File ID', 'ව්‍යාපෘතිය සහ ගොනු'), title: L('Project & File Identification', 'ව්‍යාපෘති සහ ගොනු හඳුනාගැනීම'), blurb: L('Project, road segment and file references', 'ව්‍යාපෘතිය, මාර්ග ඛණ්ඩය සහ ගොනු යොමු අංක'),
+        fields: [
+          { id: 'p1', kind: 'list', listId: 'dl-projects', label: L('Project Name', 'ව්‍යාපෘතියේ නම'), tip: L('Choose an existing project or type a new project name.', 'පවතින ව්‍යාපෘතියක් තෝරන්න, නැතහොත් නව නමක් ටයිප් කරන්න.'), ph: L('Select or type project name', 'ව්‍යාපෘතියේ නම තෝරන්න හෝ ටයිප් කරන්න') },
+          { id: 'p2', kind: 'text', label: L('Road Name / Segment', 'මාර්ගයේ නම / ඛණ්ඩය'), tip: L('Road or chainage segment covered by this acquisition.', 'මෙම අත්පත් කර ගැනීමට අදාළ මාර්ගය හෝ ඛණ්ඩය.'), ph: L('Road name or segment', 'මාර්ගයේ නම හෝ ඛණ්ඩය') },
+          { id: 'p3', kind: 'text', label: L('RDA File Number', 'RDA ගොනු අංකය'), tip: L('Road Development Authority file reference.', 'මාර්ග සංවර්ධන අධිකාරියේ ගොනු යොමු අංකය.'), ph: L('RDA file number', 'RDA ගොනු අංකය') },
+          { id: 'p4', kind: 'text', label: L('Ministry File Number', 'අමාත්‍යාංශ ගොනු අංකය'), tip: L('Ministry file reference used in correspondence.', 'ලිපි හුවමාරුවේ භාවිත අමාත්‍යාංශ ගොනු අංකය.'), ph: L('Ministry file number', 'අමාත්‍යාංශ ගොනු අංකය') },
+          { id: 'p5', kind: 'file', label: L('Project Proposal', 'ව්‍යාපෘති යෝජනාව'), tip: L('Upload the project proposal document (PDF, PNG, etc.).', 'ව්‍යාපෘති යෝජනා ලේඛනය (PDF, PNG ආදී) උඩුගත කරන්න.') },
+          { id: 'p6', kind: 'file', label: L('Detailed Statement', 'විස්තරාත්මක ප්‍රකාශය'), tip: L('Upload the detailed statement document (PDF, PNG, etc.).', 'විස්තරාත්මක ප්‍රකාශ ලේඛනය (PDF, PNG ආදී) උඩුගත කරන්න.') }
+        ] },
+      { id: 's2', short: L('Maps & Plans', 'සිතියම් සහ සැලසුම්'), title: L('Maps, Surveys & Draft Plans', 'සිතියම්, සමීක්ෂණ සහ කෙටුම්පත් සැලසුම්'), blurb: L('Tracings, cadastral maps and preliminary plans with PDF copies', 'ට්‍රේසින්, කැඩැස්ට්‍රල් සිතියම් සහ පූර්ව සැලසුම් (PDF පිටපත් සමඟ)'),
+        fields: [
+          doc('m1', 'Tracing Number & Date', 'ට්‍රේසින් අංකය සහ දිනය', 'Survey Department tracing prepared for the land lots.', 'ඉඩම් කැබලි සඳහා සකස් කළ සමීක්ෂණ දෙපාර්තමේන්තු ට්‍රේසිං.', L('Tracing number', 'ට්‍රේසින් අංකය')),
+          doc('m2', 'Advance Tracing Number & Date', 'ඉදිරි ට්‍රේසින් අංකය සහ දිනය', 'Advance tracing issued ahead of the final plan.', 'අවසන් සැලැස්මට පෙර නිකුත් කළ ඉදිරි ට්‍රේසිං.', L('Advance tracing number', 'ඉදිරි ට්‍රේසින් අංකය')),
+          doc('m3', 'Cadastral Map / Plan Number & Date', 'කැඩැස්ට්‍රල් සිතියම / සැලැස්ම් අංකය සහ දිනය', 'Cadastral map or plan covering the acquired lots.', 'අත්පත් කරගන්නා කැබලි ආවරණය වන කැඩැස්ට්‍රල් සිතියම හෝ සැලැස්ම.', L('Plan number', 'සැලැස්ම් අංකය')),
+          doc('m4', 'Preliminary Plan (PP / FVP / Topo PP) Number & Date', 'පූර්ව සැලැස්ම (PP / FVP / Topo PP) අංකය සහ දිනය', 'PP: Preliminary Plan. FVP: Field Verification Plan. Topo PP: Topographic Preliminary Plan.', 'PP: පූර්ව සැලැස්ම. FVP: ක්ෂේත්‍ර සත්‍යාපන සැලැස්ම. Topo PP: භූ ලක්ෂණ පූර්ව සැලැස්ම.', L('PP / FVP / Topo PP number', 'PP / FVP / Topo PP අංකය')),
+          doc('m5', 'Maps Upload', 'සිතියම් උඩුගත කිරීම', 'Upload general maps, location sketches, or survey map files (PDF, PNG, etc.).', 'සාමාන්‍ය සිතියම්, පිහිටීම් සටහන් හෝ මැනුම් සිතියම් ගොනු (PDF, PNG ආදී) උඩුගත කරන්න.', L('Map title / description', 'සිතියමේ නම / විස්තරය'))
+        ] },
+      { id: 's3', short: L('Land & Ownership', 'ඉඩම සහ හිමිකම'), title: L('Land Location & Ownership Details', 'ඉඩමේ පිහිටීම සහ හිමිකම් විස්තර'), blurb: L('Kabali (lot), administrative location, extent, land use and owners', 'කැබලි (ලොට්) අංකය, පරිපාලන පිහිටීම, විශාලත්වය, භාවිතය සහ හිමිකරුවන්'),
+        fields: [
+          { id: 'l2', kind: 'select', label: L('District', 'දිස්ත්‍රික්කය'), tip: L('Administrative district.', 'පරිපාලන දිස්ත්‍රික්කය.'), ph: L('Select district', 'දිස්ත්‍රික්කය තෝරන්න') },
+          { id: 'l3', kind: 'select', label: L('Divisional Secretariat Division (DS Division)', 'ප්‍රාදේශීය ලේකම් කොට්ඨාසය'), tip: L('DS Division within the district.', 'දිස්ත්‍රික්කය තුළ ප්‍රාදේශීය ලේකම් කොට්ඨාසය.'), ph: L('Select DS Division', 'ප්‍රාදේශීය ලේකම් කොට්ඨාසය තෝරන්න') },
+          { id: 'l4', kind: 'select', label: L('GN Division', 'ග්‍රාම නිලධාරී වසම'), tip: L('Grama Niladhari Division within the DS Division.', 'ප්‍රාදේශීය ලේකම් කොට්ඨාසය තුළ ග්‍රාම නිලධාරී වසම.'), ph: L('Select GN Division', 'ග්‍රාම නිලධාරී වසම තෝරන්න'), customPh: L('Enter GN Division name', 'ග්‍රාම නිලධාරී වසමේ නම ඇතුළත් කරන්න') },
+          { id: 'l5', kind: 'extent', wide: true, label: L('Extent / Area of Land', 'ඉඩමේ විශාලත්වය'), tip: L('Land extent in hectares, perches and square metres.', 'හෙක්ටයාර, පර්චස් සහ වර්ග මීටර් වලින් ඉඩමේ විශාලත්වය.') },
+          { id: 'l6', kind: 'use', wide: true, label: L('Current Land Use', 'වත්මන් ඉඩම් භාවිතය'), tip: L('Select all that apply.', 'අදාළ සියල්ල තෝරන්න.') },
+          { id: 'l7', kind: 'owners', wide: true, label: L('Landowner(s) Name & Contact Details', 'ඉඩම් හිමිකරු(වරුන්) නම සහ සම්බන්ධතා විස්තර'), tip: L('Add one entry for each owner of the lot. Used for searching saved records.', 'කැබැල්ලේ හිමිකරුවෙකුට එක් ඇතුළත් කිරීමක්. සුරකින ලද වාර්තා සෙවීමට යොදාගනී.') },
+          { id: 'l1', kind: 'text', label: L('Lot / Parcel (Kabali) Number', 'කැබලි අංකය (ලොට් / පාර්සල්)'), tip: L('Lot number from the plan or schedule of lots. Used for searching saved records.', 'සැලැස්මේ හෝ ඉඩම් උපලේඛනයේ කැබලි අංකය. සුරකින ලද වාර්තා සෙවීමට යොදාගනී.'), ph: L('e.g. Lot 14', 'උදා: Lot 14') }
+        ] },
+      { id: 's4', short: L('Legal Notices', 'නීතිමය දැන්වීම්'), title: L('Legal Notices & Gazette Publication Dates', 'නීතිමය දැන්වීම් සහ ගැසට් ප්‍රකාශන දින'), blurb: L('Land Acquisition Act notices, gazette numbers and dates', 'ඉඩම් අත්පත් කර ගැනීමේ පනත යටතේ දැන්වීම්, ගැසට් අංක සහ දින'),
+        fields: [
+          doc('n1', 'Section 2 Notice Order / Date / Ministry File Ref', '2 වගන්තිය දැන්වීම් නියෝගය / දිනය / අමාත්‍යාංශ ගොනු යොමුව', 'Section 2: notice that land may be needed for a public purpose.', '2 වගන්තිය: රාජ්‍ය කාර්යයක් සඳහා ඉඩම අවශ්‍ය විය හැකි බවට දැන්වීම.', L('Ministry file ref', 'අමාත්‍යාංශ ගොනු යොමුව')),
+          doc('n2', 'Section 38 (a) Proclamation – Gazette Number & Date', '38 (අ) වගන්ති ප්‍රකාශනය – ගැසට් අංකය සහ දිනය', 'Section 38(a): urgent possession by proclamation for a public purpose.', '38 (අ) වගන්තිය: රාජ්‍ය කාර්යයක් සඳහා ප්‍රකාශනයෙන් හදිසි පවරා ගැනීම.', gazPh),
+          doc('n3', 'Section 5 Gazette Notice Number & Date', '5 වගන්ති ගැසට් දැන්වීම – අංකය සහ දිනය', 'Section 5: gazette notice for the acquisition process.', '5 වගන්තිය: අත්පත් කර ගැනීමේ ක්‍රියාවලිය සඳහා ගැසට් දැන්වීම.', gazPh),
+          doc('n4', 'Section 7 Gazette Notice Number & Date', '7 වගන්ති ගැසට් දැන්වීම – අංකය සහ දිනය', 'Section 7: notice that the land is to be acquired.', '7 වගන්තිය: ඉඩම අත්පත් කර ගන්නා බවට දැන්වීම.', gazPh),
+          doc('n6', 'Section 10 (1) Determination / Date', '10 (1) වගන්තිය තීරණය / දිනය', 'Section 10(1): order on ownership and compensation.', '10 (1) වගන්තිය: හිමිකම සහ වන්දි පිළිබඳ නියෝගය.', L('Determination ref', 'තීරණ යොමුව')),
+          doc('n7', 'Section 17 Notice / Date', '17 වගන්ති දැන්වීම / දිනය', 'Section 17: notice of the statutory compensation payment.', '17 වගන්තිය: ව්‍යවස්ථාපිත වන්දි ගෙවීම පිළිබඳ දැන්වීම.', L('Notice ref', 'දැන්වීම් යොමුව'))
+        ] },
+      { id: 's5', short: L('Compensation', 'වන්දි සහ මූල්‍ය'), title: L('Compensation, Valuation & Financials', 'වන්දි, තක්සේරු සහ මූල්‍ය විස්තර'), blurb: L('Statutory amount, LARC and Super LARC decisions, payments', 'ව්‍යවස්ථාපිත මුදල, LARC සහ Super LARC තීරණ, ගෙවීම්'),
+        fields: [
+          { id: 'c1', kind: 'money', label: L('Statutory Compensation Amount (Section 17)', '17 වගන්තිය යටතේ ව්‍යවස්ථාපිත වන්දි මුදල'), tip: L('Compensation amount stated under Section 17.', '17 වගන්තිය යටතේ දක්වා ඇති වන්දි මුදල.') },
+          { id: 'c2', kind: 'money', hasDate: true, label: L('LARC Determination Amount & Date', 'LARC තීරණ මුදල සහ දිනය'), tip: L('LARC: Land Acquisition Resettlement Committee.', 'LARC: ඉඩම් අත්පත් කර ගැනීමේ පුනරුත්ථාපන කමිටුව.') },
+          doc('c9', 'LARC Decision & Date', 'LARC තීරණය සහ දිනය', 'LARC decision details and PDF document.', 'LARC තීරණ විස්තර සහ PDF ලේඛනය.', L('LARC decision details', 'LARC තීරණ විස්තර')),
+          { id: 'c3', kind: 'money', hasDate: true, label: L('Super LARC Determination Amount & Date', 'Super LARC තීරණ මුදල සහ දිනය'), tip: L('Super LARC: higher-level committee review of LARC decisions.', 'Super LARC: LARC තීරණ සමාලෝචනය කරන ඉහළ මට්ටමේ කමිටුව.') },
+          doc('c10', 'Super LARC Decision & Date', 'Super LARC තීරණය සහ දිනය', 'Super LARC decision details and PDF document.', 'Super LARC තීරණ විස්තර සහ PDF ලේඛනය.', L('Super LARC decision details', 'Super LARC තීරණ විස්තර')),
+          { id: 'c4', kind: 'money', hasDate: true, label: L('Interest Amount Paid & Date', 'ගෙවූ පොලී මුදල සහ දිනය'), tip: L('Optional. Interest paid on delayed compensation.', 'අත්‍යවශ්‍ය නොවේ. ප්‍රමාද වූ වන්දි සඳහා ගෙවූ පොලිය.') },
+          { id: 'c5', kind: 'file', label: L('Land Acquisition Review Board (LARB) Decision', 'ඉඩම් අත්පත් කර ගැනීමේ සමාලෝචන මණ්ඩල (LARB) තීරණය'), tip: L('LARB: Land Acquisition Review Board. Upload PDF decision document.', 'LARB: ඉඩම් අත්පත් කර ගැනීමේ සමාලෝචන මණ්ඩලය. PDF තීරණ ලේඛනය උඩුගත කරන්න.') },
+          { id: 'c6', kind: 'textdate', label: L('Section 17 Payment: Cheque Details & Date', '17 වගන්ති ගෙවීම: චෙක්පත් විස්තර සහ දිනය'), tip: L('Cheque number and bank for the Section 17 payment.', '17 වගන්ති ගෙවීමේ චෙක්පත් අංකය සහ බැංකුව.'), ph: chq },
+          { id: 'c7', kind: 'textdate', label: L('LARC / Super LARC Payment: Cheque Details & Date', 'LARC / Super LARC ගෙවීම: චෙක්පත් විස්තර සහ දිනය'), tip: L('Cheque details for the LARC or Super LARC payment.', 'LARC හෝ Super LARC ගෙවීමේ චෙක්පත් විස්තර.'), ph: chq },
+          { id: 'c8', kind: 'textdate', label: L('Interest Payment: Cheque Details & Date', 'පොලී ගෙවීම: චෙක්පත් විස්තර සහ දිනය'), tip: L('Cheque details for the interest payment.', 'පොලී ගෙවීමේ චෙක්පත් විස්තර.'), ph: chq }
+        ] },
+      { id: 's6', short: L('Amendments', 'සංශෝධන සහ ලියාපදිංචිය'), title: L('Amendments, Divesting & Registration', 'සංශෝධන, නිදහස් කිරීම සහ ලියාපදිංචිය'), blurb: L('Sections 39, 39A, 50 and 44 notices and certificates', '39, 39 අ, 50 සහ 44 වගන්ති යටතේ දැන්වීම් සහ සහතික'),
+        fields: [
+          doc('a1', 'Divesting under Section 39 (1) – Gazette Notice & Date', '39 (1) වගන්තිය යටතේ නිදහස් කිරීම (Divesting) – ගැසට් දැන්වීම සහ දිනය', 'Section 39(1): divesting of an earlier notice or order.', '39 (1) වගන්තිය: පෙර දැන්වීමක් හෝ නියෝගයක් නිදහස් කිරීම.', gazPh),
+          doc('a2', 'Cancellation under Section 39 A (1) – Gazette Notice & Date', '39 අ (1) වගන්තිය යටතේ අවලංගු කිරීම – ගැසට් දැන්වීම සහ දිනය', 'Section 39A(1): cancellation of an acquisition.', '39 අ (1) වගන්තිය: අත්පත් කර ගැනීමක් අවලංගු කිරීම.', gazPh),
+          doc('a3', 'Divesting under Section 50 – Gazette Notice & Date', '50 වගන්තිය යටතේ නිදහස් කිරීම (Divesting) – ගැසට් දැන්වීම සහ දිනය', 'Section 50: land vested in the State is divested.', '50 වගන්තිය: රජයට පැවරුණු ඉඩම නැවත නිදහස් කිරීම.', gazPh),
+          doc('a4', 'Section 44 Registration Certificate & Date', '44 වගන්ති ලියාපදිංචි සහතිකය සහ දිනය', 'Section 44: registration of the State title.', '44 වගන්තිය: රජයේ හිමිකම ලියාපදිංචි කිරීම.', L('Certificate number', 'සහතික අංකය'))
+        ] }
+    ];
+  }
+
+  slLocationData() {
+    const dsByDistrict = {
+      'Ampara': ['Addalaichenai', 'Akkaraipattu', 'Alayadiwembu', 'Ampara', 'Damana', 'Dehiattakandiya', 'Eragama (Irakkamam)', 'Kalmunai (Muslim)', 'Kalmunai (Tamil)', 'Karaitivu', 'Lahugala', 'Mahaoya', 'Navithanveli', 'Ninthavur', 'Padiyathalawa', 'Pottuvil', 'Sainthamaruthu', 'Sammanthurai', 'Thirukkovil', 'Uhana'],
+      'Anuradhapura': ['Galenbindunuwewa', 'Galnewa', 'Horowpothana', 'Ipalogama', 'Kahatagasdigiliya', 'Kebithigollewa', 'Kekirawa', 'Mahavilachchiya', 'Medawachchiya', 'Mihintale', 'Nachchadoowa', 'Nochchiyagama', 'Nuwaragam Palatha Central', 'Nuwaragam Palatha East', 'Padaviya', 'Palagala', 'Palugaswewa', 'Rajanganaya', 'Rambewa', 'Thalawa', 'Thambuttegama', 'Thirappane'],
+      'Badulla': ['Badulla', 'Bandarawela', 'Ella', 'Haldummulla', 'Hali-Ela', 'Haputale', 'Kandaketiya', 'Lunugala', 'Mahiyanganaya', 'Meegahakivula', 'Passara', 'Rideemaliyadda', 'Soranathota', 'Uva Paranagama', 'Welimada'],
+      'Batticaloa': ['Eravur Pattu', 'Eravur Town', 'Kattankudy', 'Koralai Pattu (Valachchenai)', 'Koralai Pattu Central', 'Koralai Pattu North (Vaharai)', 'Koralai Pattu South (Kiran)', 'Koralai Pattu West (Oddamavadi)', 'Manmunai North', 'Manmunai Pattu (Araipattai)', 'Manmunai South & Eruvil Pattu', 'Manmunai South-West', 'Manmunai West', 'Porativu Pattu'],
+      'Colombo': ['Colombo', 'Dehiwala', 'Homagama', 'Kaduwela', 'Kesbewa', 'Kolonnawa', 'Maharagama', 'Moratuwa', 'Padukka', 'Ratmalana', 'Seethawaka (Avissawella)', 'Sri Jayawardenepura Kotte', 'Thimbirigasyaya'],
+      'Galle': ['Akmeemana', 'Ambalangoda', 'Baddegama', 'Balapitiya', 'Benthota', 'Bope-Poddala', 'Elpitiya', 'Galle Four Gravets', 'Gonapinuwala', 'Habaraduwa', 'Hikkaduwa', 'Imaduwa', 'Karandeniya', 'Nagoda', 'Neluwa', 'Niyagama', 'Thawalama', 'Welivitiya-Divithura', 'Yakkalamulla'],
+      'Gampaha': ['Attanagalla', 'Biyagama', 'Divulapitiya', 'Dompe', 'Gampaha', 'Ja-Ela', 'Katana', 'Kelaniya', 'Mahara', 'Minuwangoda', 'Mirigama', 'Negombo', 'Wattala'],
+      'Hambantota': ['Ambalantota', 'Angunakolapelessa', 'Beliatta', 'Hambantota', 'Katuwana', 'Lunugamvehera', 'Okewela', 'Sooriyawewa', 'Tangalle', 'Thissamaharama', 'Walasmulla', 'Weeraketiya'],
+      'Jaffna': ['Delft (Neduntheevu)', 'Island North (Kayts)', 'Island South (Velanai)', 'Jaffna', 'Karainagar', 'Nallur', 'Thenmaradchi (Chavakachcheri)', 'Vadamaradchi East (Maruthankerny)', 'Vadamaradchi North (Point Pedro)', 'Vadamaradchi South-West (Karaveddy)', 'Valikamam East (Kopay)', 'Valikamam North (Tellippalai)', 'Valikamam South (Uduvil)', 'Valikamam South-West (Sandilipay)', 'Valikamam West (Chankanai)'],
+      'Kalutara': ['Agalawatta', 'Bandaragama', 'Beruwala', 'Bulathsinhala', 'Dodangoda', 'Horana', 'Ingiriya', 'Kalutara', 'Madurawela', 'Mathugama', 'Millaniya', 'Palindanuwara', 'Panadura', 'Walallavita'],
+      'Kandy': ['Akurana', 'Delthota', 'Doluwa', 'Ganga Ihala Korale', 'Gangawata Korale', 'Harispattuwa', 'Hatharaliyadda', 'Kundasale', 'Medadumbara', 'Minipe', 'Panvila', 'Pasbage Korale', 'Pathadumbara', 'Pathahewaheta', 'Poojapitiya', 'Thumpane', 'Udapalatha', 'Ududumbara', 'Udunuwara', 'Yatinuwara'],
+      'Kegalle': ['Aranayaka', 'Bulathkohupitiya', 'Dehiovita', 'Deraniyagala', 'Galigamuwa', 'Kegalle', 'Mawanella', 'Rambukkana', 'Ruwanwella', 'Warakapola', 'Yatiyantota'],
+      'Kilinochchi': ['Kandavalai', 'Karachchi', 'Pachchilaipalli', 'Poonakary'],
+      'Kurunegala': ['Alawwa', 'Ambanpola', 'Bamunakotuwa', 'Bingiriya', 'Ehetuwewa', 'Galgamuwa', 'Ganewatta', 'Giribawa', 'Ibbagamuwa', 'Kobeigane', 'Kotawehera', 'Kuliyapitiya East', 'Kuliyapitiya West', 'Kurunegala', 'Mahawa', 'Mallawapitiya', 'Maspotha', 'Mawathagama', 'Narammala', 'Nikaweratiya', 'Panduwasnuwara East', 'Panduwasnuwara West', 'Pannala', 'Polgahawela', 'Polpithigama', 'Rasnayakapura', 'Rideegama', 'Udubaddawa', 'Wariyapola', 'Weerambugedara'],
+      'Mannar': ['Madhu', 'Mannar Town', 'Manthai West', 'Musali', 'Nanaddan'],
+      'Matale': ['Ambanganga Korale', 'Dambulla', 'Galewela', 'Laggala-Pallegama', 'Matale', 'Naula', 'Pallepola', 'Rattota', 'Ukuwela', 'Wilgamuwa', 'Yatawatta'],
+      'Matara': ['Akuressa', 'Athuraliya', 'Devinuwara', 'Dickwella', 'Hakmana', 'Kamburupitiya', 'Kirinda Puhulwella', 'Kotapola', 'Malimbada', 'Matara Four Gravets', 'Mulatiyana', 'Pasgoda', 'Pitabeddara', 'Thihagoda', 'Weligama', 'Welipitiya'],
+      'Monaragala': ['Badalkumbura', 'Bibile', 'Buttala', 'Kataragama', 'Madulla', 'Medagama', 'Monaragala', 'Sevanagala', 'Siyambalanduwa', 'Thanamalwila', 'Wellawaya'],
+      'Mullaitivu': ['Manthai East', 'Maritimepattu', 'Oddusuddan', 'Puthukudiyiruppu', 'Thunukkai', 'Welioya'],
+      'Nuwara Eliya': ['Ambagamuwa', 'Hanguranketha', 'Kothmale', 'Nuwara Eliya', 'Walapane'],
+      'Polonnaruwa': ['Dimbulagala', 'Elahera', 'Hingurakgoda', 'Lankapura', 'Medirigiriya', 'Thamankaduwa', 'Welikanda'],
+      'Puttalam': ['Anamaduwa', 'Arachchikattuwa', 'Chilaw', 'Dankotuwa', 'Kalpitiya', 'Karuwalagaswewa', 'Madampe', 'Mahakumbukkadawala', 'Mahawewa', 'Mundalama', 'Nattandiya', 'Nawagattegama', 'Pallama', 'Puttalam', 'Vanathavilluwa', 'Wennappuwa'],
+      'Ratnapura': ['Ayagama', 'Balangoda', 'Eheliyagoda', 'Elapatha', 'Embilipitiya', 'Godakawela', 'Imbulpe', 'Kahawatta', 'Kalawana', 'Kiriella', 'Kolonna', 'Kuruwita', 'Nivithigala', 'Opanayaka', 'Pelmadulla', 'Ratnapura', 'Weligepola'],
+      'Trincomalee': ['Gomarankadawala', 'Kantalai', 'Kinniya', 'Kuchchaveli', 'Morawewa', 'Muttur', 'Padavi Sri Pura', 'Seruvila', 'Thampalakamam', 'Town & Gravets (Trincomalee)', 'Verugal (Eachchilampattu)'],
+      'Vavuniya': ['Vavuniya', 'Vavuniya North', 'Vavuniya South', 'Vengalacheddikulam']
+    };
+    const gnByDs = {
+      'Colombo': ['Aluthkade East', 'Aluthkade West', 'Bluemendhal', 'Fort', 'Grandpass North', 'Grandpass South', 'Hultsdorf', 'Kochchikade North', 'Kotahena East', 'Kotahena West', 'Madampitiya', 'Maligawatta East', 'Maligawatta West', 'Maradana', 'Mattakkuliya', 'Modara', 'Mutwal', 'Pettah', 'Slave Island', 'Wanathamulla'],
+      'Kolonnawa': ['Ambathale', 'Dahampura', 'Gothatuwa', 'Kittampahuwa', 'Kohilawatta', 'Kolonnawa', 'Kotikawatta East', 'Kotikawatta West', 'Madinnagoda', 'Meethotamulla', 'Megoda Kolonnawa', 'Mulleriyawa North', 'Mulleriyawa South', 'Orugodawatta', 'Salamulla', 'Sedawatta', 'Vennawatta', 'Wellampitiya'],
+      'Kaduwela': ['Athurugiriya', 'Battaramulla North', 'Battaramulla South', 'Biyagama', 'Bomiriya', 'Hokandara North', 'Hokandara South', 'Kaduwela', 'Korathota', 'Koswatta', 'Malabe East', 'Malabe West', 'Nawagamuwa', 'Pelawatte', 'Ranala', 'Talangama North', 'Talangama South'],
+      'Maharagama': ['Boralesgamuwa', 'Depanama', 'Godagama', 'Kottawa East', 'Kottawa West', 'Maharagama', 'Nawinna', 'Pannipitiya', 'Rukmale', 'Waththegedara'],
+      'Kesbewa': ['Bokundara', 'Boralesgamuwa', 'Kesbewa', 'Madapatha', 'Makandana', 'Piliyandala', 'Polgasowita', 'Suwarapola', 'Thumbowila'],
+      'Homagama': ['Godagama', 'Homagama', 'Kahathuduwa', 'Kiriwattuduwa', 'Mattegoda', 'Meegoda', 'Padukka', 'Pitipana', 'Ranala'],
+      'Dehiwala': ['Attidiya North', 'Attidiya South', 'Dehiwala East', 'Dehiwala West', 'Kalubowila', 'Nedimala', 'Waidya Road'],
+      'Ratmalana': ['Angulana', 'Mount Lavinia', 'Ratmalana East', 'Ratmalana West', 'Soysapura', 'Wedikanda'],
+      'Sri Jayawardenepura Kotte': ['Ethul Kotte', 'Gangodawila', 'Nawala', 'Nugegoda', 'Pagoda', 'Pita Kotte', 'Rajagiriya', 'Welikada'],
+      'Thimbirigasyaya': ['Bambalapitiya', 'Borella North', 'Borella South', 'Cinnamon Gardens', 'Havelock Town', 'Kirulapone', 'Kollupitiya', 'Narahenpita', 'Pamankada', 'Thimbirigasyaya', 'Wellawatta North', 'Wellawatta South'],
+      'Moratuwa': ['Egoda Uyana', 'Katubedda', 'Koralawella', 'Lunawa', 'Moratumulla', 'Moratuwa', 'Rawathawatta', 'Willorawatta'],
+      'Horana': ['Boralugoda', 'Dombagoda', 'Gonapola', 'Horana East', 'Horana West', 'Ingiriya', 'Kananwila', 'Kumbuka', 'Millewa', 'Pokunuwita', 'Poruwadanda', 'Uduwa', 'Wewita'],
+      'Kalutara': ['Bombuwala', 'Dodangoda', 'Kalutara North', 'Kalutara South', 'Katukurunda', 'Nagoda', 'Payagala', 'Waskaduwa'],
+      'Panadura': ['Alubomulla', 'Bandaragama', 'Bekkeegama', 'Hirana', 'Keselwatta', 'Nalluruwa', 'Panadura', 'Pinwatta', 'Wadduwa'],
+      'Bandaragama': ['Aluthgama', 'Atalugama', 'Bandaragama', 'Gelanigama', 'Kindelpitiya', 'Millaniya', 'Raigama', 'Weedagama'],
+      'Kelaniya': ['Dalugama', 'Ederamulla', 'Hunupitiya', 'Kelaniya', 'Kiribathgoda', 'Peliyagoda', 'Thorana Junction', 'Wanawasala'],
+      'Wattala': ['Enderamulla', 'Hendala', 'Hekitta', 'Kerawalapitiya', 'Mabola', 'Palliyawatta', 'Wattala'],
+      'Biyagama': ['Biyagama', 'Delgoda', 'Gonawala', 'Heiyanthuduwa', 'Makola North', 'Makola South', 'Mawaramandiya', 'Sapugaskanda'],
+      'Gampaha': ['Asgiriya', 'Bemmulla', 'Gampaha', 'Ihalagama', 'Makewita', 'Miriswatta', 'Oruthota', 'Yakkala'],
+      'Negombo': ['Dalupotha', 'Dungalpitiya', 'Ettukala', 'Kattuwa', 'Kochchikade', 'Kurana', 'Negombo', 'Periyamulla'],
+      'Ja-Ela': ['Ekala', 'Ja-Ela', 'Kandana', 'Kapuwatta', 'Nivandama', 'Ragama', 'Tudella'],
+      'Gangawata Korale': ['Ampitiya', 'Aruppola', 'Asgiriya', 'Bowala', 'Dangolla', 'Getambe', 'Kandy', 'Katukele', 'Mulgampola', 'Peradeniya', 'Siyambalagastenna', 'Suduhumpola'],
+      'Galle Four Gravets': ['Dangedara', 'Galle Fort', 'Gintota', 'Kaluwella', 'Magalle', 'Pettigalawatta', 'Richmond Hill', 'Talapitiya', 'Unawatuna'],
+      'Matara Four Gravets': ['Fort', 'Hiththetiya', 'Kotuwegoda', 'Madiha', 'Nupe', 'Polhena', 'Thihagoda', 'Uyanwatta', 'Walgama'],
+      'Kurunegala': ['Boyagane', 'Dambokka', 'Kurunegala', 'Malkaduwawa', 'Wehera', 'Wilgoda', 'Yanthampalawa'],
+      'Ratnapura': ['Batuhena', 'Dewalegama', 'Kospalawinna', 'Malwala', 'Mudduwa', 'New Town', 'Ratnapura']
+    };
+    return { districts: Object.keys(dsByDistrict).sort(), dsByDistrict, gnByDs };
+  }
+
+  fieldHas(f, form) {
+    const v = form.v;
+    const g = (k) => (v[f.id + '.' + k] || '').toString().trim();
+    if (f.kind === 'use') { return Object.keys(form.use || {}).some((k) => form.use[k]); }
+    if (f.kind === 'owners') { return (form.owners || []).some((o) => (o.name || '').trim() || (o.phone || '').trim()); }
+    if (f.kind === 'extent') { return !!(g('a') || g('b') || g('c')); }
+    return !!(g('a') || g('b') || g('f'));
+  }
+
+  statusOf(f, form) {
+    return (form.st && form.st[f.id]) || (this.fieldHas(f, form) ? 'filled' : 'pending');
+  }
+
+  stats(form, secs) {
+    let filled = 0, pending = 0, na = 0, total = 0;
+    const per = secs.map((s) => {
+      let sf = 0;
+      s.fields.forEach((f) => {
+        const st = this.statusOf(f, form);
+        total += 1;
+        if (st === 'filled') { filled += 1; sf += 1; } else if (st === 'na') { na += 1; } else { pending += 1; }
+      });
+      return { filled: sf, total: s.fields.length };
+    });
+    return { filled, pending, na, total, per, pct: total ? Math.round((filled / total) * 100) : 0 };
+  }
+
+  fileCount(form, secs) {
+    let n = 0;
+    secs.forEach((s) => s.fields.forEach((f) => { if ((f.kind === 'doc' || f.kind === 'file') && (form.v[f.id + '.f'] || '').trim()) { n += 1; } }));
+    Object.keys(form.docs || {}).forEach((k) => { if (form.docs[k]) { n += 1; } });
+    return n;
+  }
+
+  idb() {
+    return new Promise((res, rej) => {
+      const r = window.indexedDB.open('rda_land_acq_files', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('f'); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async idbPut(key, blobOrObj) {
+    const db = await this.idb();
+    return new Promise((res, rej) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(blobOrObj, key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+  }
+  async idbGet(key) {
+    const db = await this.idb();
+    return new Promise((res, rej) => { const rq = db.transaction('f', 'readonly').objectStore('f').get(key); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); });
+  }
+
+  async uploadFile(file, cb) {
+    if (!file) { cb('', ''); return; }
+    this.setState({ uploading: true, uploadErr: '' });
+    let id = '';
+    let why = '';
+    try {
+      const a = window.claude && window.claude.use ? await window.claude.use('assets') : null;
+      if (a) { const r = await a.upload(file); id = (r && r.id) || ''; } else { why = 'shared storage not configured'; }
+    } catch (err) { why = (err && (err.code || err.message)) || 'upload failed'; }
+    if (!id) {
+      try {
+        const key = 'f' + Date.now() + Math.random().toString(36).slice(2, 7);
+        await this.idbPut(key, { blob: file, name: file.name, type: file.type || '' });
+        id = 'idb:' + key;
+        this.setState({ uploadErr: '' });
+      } catch (err2) {
+        this.setState({ uploadErr: 'The file could not be stored: ' + ((err2 && err2.message) || err2) });
+      }
+    }
+    this.setState({ uploading: false });
+    if (id) {
+      this.logAudit('upload', file.name, 'Uploaded document (' + (file.size ? Math.round(file.size / 1024) + ' KB' : 'file') + ')');
+    }
+    cb(file.name, id);
+  }
+
+  async getFileData(id, fallbackName) {
+    if (!id) return null;
+    const defName = fallbackName || 'document';
+    if (id.indexOf('idb:') === 0) {
+      const res = await this.idbGet(id.slice(4));
+      if (!res) return null;
+      let blob = res;
+      let name = defName;
+      let type = '';
+      if (res && res.blob) {
+        blob = res.blob;
+        name = res.name || defName;
+        type = res.type || (blob && blob.type) || '';
+      } else if (res instanceof Blob) {
+        blob = res;
+        name = res.name || defName;
+        type = res.type || '';
+      }
+      return { blob, name, type, url: '' };
+    }
+    const url = id.startsWith('http') || id.startsWith('data:') || id.startsWith('/') ? id : ('/_blob/' + id);
+    try {
+      const resp = await fetch(url);
+      if (resp.ok) {
+        const blob = await resp.blob();
+        return { blob, name: defName, type: blob.type || '', url };
+      }
+    } catch (e) { /* ignore */ }
+    return { blob: null, name: defName, type: '', url };
+  }
+
+  async viewFile(id, fileName) {
+    if (!id) return;
+    try {
+      this.setState({ uploading: true, uploadErr: '' });
+      const data = await this.getFileData(id, fileName);
+      this.setState({ uploading: false });
+      if (!data) {
+        this.setState({ uploadErr: 'File not found in local browser storage.' });
+        return;
+      }
+      if (this.state.modalFile && this.state.modalFile.url && this.state.modalFile.url.startsWith('blob:')) {
+        try { window.URL.revokeObjectURL(this.state.modalFile.url); } catch (e) {}
+      }
+      let url = data.url;
+      if (data.blob) {
+        url = window.URL.createObjectURL(data.blob);
+      }
+      const finalName = fileName || data.name || 'document';
+      const nmLower = finalName.toLowerCase();
+      const type = (data.type || '').toLowerCase();
+      const isImg = type.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp|ico)$/i.test(nmLower);
+      const isPdf = type === 'application/pdf' || nmLower.endsWith('.pdf');
+      const isOther = !isImg && !isPdf;
+
+      let typeLabel = 'Document';
+      if (isImg) {
+        if (nmLower.endsWith('.png')) typeLabel = 'PNG Image';
+        else if (nmLower.endsWith('.jpg') || nmLower.endsWith('.jpeg')) typeLabel = 'JPEG Image';
+        else if (nmLower.endsWith('.webp')) typeLabel = 'WebP Image';
+        else if (nmLower.endsWith('.svg')) typeLabel = 'SVG Image';
+        else typeLabel = 'Image';
+      } else if (isPdf) {
+        typeLabel = 'PDF Document';
+      }
+
+      this.setState({
+        modalFile: {
+          id,
+          url,
+          name: finalName,
+          isImage: isImg,
+          isPdf: isPdf,
+          isOther: isOther,
+          typeLabel
+        }
+      });
+    } catch (e) {
+      this.setState({ uploading: false, uploadErr: 'Could not open file: ' + ((e && e.message) || e) });
+    }
+  }
+
+  async downloadFile(id, fileName) {
+    if (!id) return;
+    try {
+      this.setState({ uploadErr: '' });
+      const data = await this.getFileData(id, fileName);
+      if (!data) {
+        this.setState({ uploadErr: 'File not found in local browser storage.' });
+        return;
+      }
+      const finalName = fileName || data.name || 'document';
+      let url = data.url;
+      let revoke = false;
+      if (data.blob) {
+        url = window.URL.createObjectURL(data.blob);
+        revoke = true;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = finalName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (revoke) {
+        setTimeout(() => { try { window.URL.revokeObjectURL(url); } catch (e) {} }, 15000);
+      }
+    } catch (e) {
+      this.setState({ uploadErr: 'Could not download file: ' + ((e && e.message) || e) });
+    }
+  }
+
+  closeModal() {
+    const mf = this.state.modalFile;
+    if (mf && mf.url && mf.url.startsWith('blob:')) {
+      try { window.URL.revokeObjectURL(mf.url); } catch (e) {}
+    }
+    this.setState({ modalFile: null });
+  }
+
+  async openFile(id, fileName) {
+    return this.viewFile(id, fileName);
+  }
+
+  /* ---------- authentication & session ---------- */
+  canEditUser(u) {
+    return !!(u && u.roleCode !== 'additional_secretary' && u.roleCode !== 'senior_assistant_secretary');
+  }
+
+  canViewAuditUser(u) {
+    return !!(u && (u.roleCode === 'additional_secretary' || u.roleCode === 'senior_assistant_secretary' || u.roleCode === 'admin'));
+  }
+
+  canManageUsersFn(u) {
+    return !!(u && u.roleCode === 'admin');
+  }
+
+  roleInitials(roleCode) {
+    if (roleCode === 'admin') return 'AD';
+    if (roleCode === 'additional_secretary') return 'AS';
+    if (roleCode === 'senior_assistant_secretary') return 'SA';
+    const m = /^subject_(\d+)$/.exec(roleCode || '');
+    return m ? ('S' + m[1]) : 'S1';
+  }
+
+  submitLogin() {
+    const nic = (this.state.loginEmail || '').trim().toUpperCase();
+    const pass = (this.state.loginPassword || '').trim();
+    const role = this.state.loginRole || 'subject_1';
+    const si = this.state.lang === 'si';
+    if (!nic) {
+      this.setState({ loginErr: si ? 'කරුණාකර ඔබගේ ජාතික හැඳුනුම්පත් අංකය (NIC) ඇතුළත් කරන්න.' : 'Please enter your NIC number.' });
+      return;
+    }
+    if (!/^(\d{9}[VX]|\d{12})$/.test(nic)) {
+      this.setState({ loginErr: si ? 'කරුණාකර වලංගු ශ්‍රී ලංකා NIC අංකයක් ඇතුළත් කරන්න (උදා: 199012345678 හෝ 901234567V).' : 'Please enter a valid Sri Lankan NIC number (e.g. 199012345678 or 901234567V).' });
+      return;
+    }
+    if (!pass) {
+      this.setState({ loginErr: si ? 'කරුණාකර ඔබගේ මුරපදය ඇතුළත් කරන්න.' : 'Please enter your password.' });
+      return;
+    }
+    const existing = (this.state.users || []).find((u) => (u.nic || '').toUpperCase() === nic);
+    if (!existing) {
+      this.setState({ loginErr: si ? 'මෙම NIC අංකය සඳහා ගිණුමක් හමු නොවීය. කරුණාකර පරිපාලක (Admin) මගින් ගිණුමක් සාදන්න.' : 'No account found for this NIC. Please ask an Administrator to create your account.' });
+      return;
+    }
+    if (existing.active === false) {
+      this.setState({ loginErr: si ? 'මෙම ගිණුම අක්‍රිය කර ඇත. පරිපාලක අමතන්න.' : 'This account has been disabled. Please contact an Administrator.' });
+      return;
+    }
+    if (existing.pass !== pass) {
+      this.setState({ loginErr: si ? 'වැරදි මුරපදයකි. නැවත උත්සාහ කරන්න.' : 'Incorrect password. Please try again.' });
+      return;
+    }
+    const finalRole = existing.roleCode || role;
+    this.setState({ loginLoading: true, loginErr: '' });
+    setTimeout(() => {
+      const user = {
+        email: nic,
+        nic,
+        roleCode: finalRole,
+        name: existing.name || ('NIC: ' + nic),
+        initials: this.roleInitials(finalRole)
+      };
+      if (this.state.loginRemember) {
+        try { window.localStorage.setItem('rda_land_acq_auth', JSON.stringify(user)); } catch (e) {}
+      } else {
+        try { window.localStorage.removeItem('rda_land_acq_auth'); } catch (e) {}
+      }
+      this.setState({ user, loginEmail: nic, loginRole: finalRole, loginLoading: false, loginErr: '', loginPassword: '', view: 'list' });
+      this.logAudit('login', 'Portal Access', 'Signed in with NIC', user);
+    }, 350);
+  }
+
+  createUser() {
+    if (!this.canManageUsersFn(this.state.user)) return;
+    const si = this.state.lang === 'si';
+    const name = (this.state.newUserName || '').trim();
+    const nic = (this.state.newUserNic || '').trim().toUpperCase();
+    const pass = (this.state.newUserPass || '').trim();
+    const roleCode = this.state.newUserRole || 'subject_1';
+    if (!name) { this.setState({ userFormErr: si ? 'කරුණාකර සම්පූර්ණ නම ඇතුළත් කරන්න.' : 'Please enter full name.', userToast: '' }); return; }
+    if (!/^(\d{9}[VX]|\d{12})$/.test(nic)) { this.setState({ userFormErr: si ? 'කරුණාකර වලංගු NIC අංකයක් ඇතුළත් කරන්න (උදා: 199012345678 හෝ 901234567V).' : 'Please enter a valid NIC number (e.g. 199012345678 or 901234567V).', userToast: '' }); return; }
+    if (pass.length < 4) { this.setState({ userFormErr: si ? 'මුරපදය අවම වශයෙන් අක්ෂර 4ක් විය යුතුය.' : 'Password must be at least 4 characters.', userToast: '' }); return; }
+    if ((this.state.users || []).some((u) => (u.nic || '').toUpperCase() === nic)) {
+      this.setState({ userFormErr: si ? 'මෙම NIC අංකය සඳහා දැනටමත් පරිශීලකයෙකු ඇත.' : 'A user with this NIC already exists.', userToast: '' });
+      return;
+    }
+    const newUser = { id: 'u' + Date.now(), name, nic, pass, roleCode, active: true, createdAt: Date.now() };
+    const users = [newUser].concat(this.state.users || []);
+    this.persistUsers(users);
+    this.logAudit('create', 'User: ' + name + ' (' + nic + ')', 'Created user with role ' + roleCode);
+    this.setState({
+      users,
+      newUserName: '', newUserNic: '', newUserPass: '', newUserRole: 'subject_1',
+      userFormErr: '',
+      userToast: si ? ('පරිශීලක ' + name + ' (' + nic + ') සාර්ථකව සාදන ලදී.') : ('User ' + name + ' (' + nic + ') created successfully.')
+    });
+  }
+
+  quickLogin(nic, roleCode, name) {
+    const user = {
+      email: nic,
+      nic,
+      roleCode,
+      name,
+      initials: this.roleInitials(roleCode)
+    };
+    if (this.state.loginRemember) {
+      try { window.localStorage.setItem('rda_land_acq_auth', JSON.stringify(user)); } catch (e) {}
+    }
+    this.setState({ user, loginEmail: nic, loginRole: roleCode, loginErr: '', loginPassword: '', view: 'list' });
+    this.logAudit('login', 'Portal Access', 'Quick demo sign-in', user);
+  }
+
+  logout() {
+    const u = this.state.user;
+    if (u) { this.logAudit('logout', 'Portal Access', 'Signed out', u); }
+    try { window.localStorage.removeItem('rda_land_acq_auth'); } catch (e) {}
+    this.setState({ user: null, loginErr: '', loginPassword: '' });
+  }
+
+  /* ---------- state updates ---------- */
+  upd(fn) { this.setState((s) => ({ form: fn(s.form) })); }
+  setV(id, k, val) { this.upd((f) => Object.assign({}, f, { v: Object.assign({}, f.v, { [id + '.' + k]: val }) })); }
+  setVMany(obj) { this.upd((f) => Object.assign({}, f, { v: Object.assign({}, f.v, obj) })); }
+
+  setExtent(k, val) {
+    const n = parseFloat(val);
+    const o = { 'l5.a': '', 'l5.b': '', 'l5.c': '' };
+    if (!isNaN(n)) {
+      if (k === 'a') { o['l5.b'] = (n * 10000 / 25.2929).toFixed(2); o['l5.c'] = (n * 10000).toFixed(2); }
+      if (k === 'b') { o['l5.a'] = (n * 25.2929 / 10000).toFixed(4); o['l5.c'] = (n * 25.2929).toFixed(2); }
+      if (k === 'c') { o['l5.a'] = (n / 10000).toFixed(4); o['l5.b'] = (n / 25.2929).toFixed(2); }
+    }
+    o['l5.' + k] = val;
+    this.setVMany(o);
+  }
+
+  setOwner(i, k, val) {
+    this.upd((f) => Object.assign({}, f, { owners: f.owners.map((o, j) => (j === i ? Object.assign({}, o, { [k]: val }) : o)) }));
+  }
+
+  save() {
+    const s = this.state;
+    if (!this.canEditUser(s.user)) return;
+    const f = s.form;
+    const isEdit = !!f.editId;
+    const id = f.editId || ('r' + Date.now());
+    const prev = isEdit ? s.records.find((r) => r.id === id) : null;
+    const rec = { id, sample: false, savedAt: Date.now(), form: Object.assign({}, f, { editId: null }) };
+    const records = [rec].concat(s.records.filter((r) => r.id !== id));
+    this.persist(records);
+    const v = f.v || {};
+    const target = [v['p1.a'] || 'Untitled Project', v['l1.a'] || '', v['p3.a'] ? '(' + v['p3.a'] + ')' : ''].filter(Boolean).join(' · ');
+    let details = isEdit ? 'Updated record' : 'Created new record';
+    if (isEdit && prev && prev.form && prev.form.v) {
+      const pv = prev.form.v;
+      const changed = Object.keys(Object.assign({}, pv, v)).filter((k) => !k.endsWith('.fid') && !k.endsWith('.custom') && (pv[k] || '') !== (v[k] || ''));
+      if (prev.form.stage !== f.stage) changed.push('stage');
+      if (changed.length) details = 'Modified ' + changed.length + ' field(s): ' + changed.slice(0, 5).join(', ') + (changed.length > 5 ? '…' : '');
+    }
+    this.logAudit(isEdit ? 'update' : 'create', target, details);
+    this.setState({ records, view: 'list', form: this.blank(), step: 0, toast: true, confirm: '' });
+  }
+
+  render_unused() {}
+
+  renderVals() {
+    const S = this.state;
+    const si = S.lang === 'si';
+    const L = (e, s) => (si ? s : e);
+    const form = S.form;
+    const secs = this.data(L);
+    const st = this.stats(form, secs);
+
+    const t = {
+      loginTitle: L('Official Portal Access', 'නිල ද්වාර ප්‍රවේශය'),
+      loginSub: L('Ministry of Highways & Road Development Authority · Land Acquisition Records Management System', 'මහාමාර්ග අමාත්‍යාංශය සහ මාර්ග සංවර්ධන අධිකාරිය · ඉඩම් අත්පත් කර ගැනීමේ වාර්තා කළමනාකරණ පද්ධතිය'),
+      emailLbl: L('NIC Number', 'ජාතික හැඳුනුම්පත් අංකය (NIC)'),
+      emailPh: L('e.g. 199012345678 or 901234567V', 'උදා: 199012345678 හෝ 901234567V'),
+      passLbl: L('Password', 'මුරපදය'),
+      passPh: L('Enter secure password', 'ආරක්ෂිත මුරපදය ඇතුළත් කරන්න'),
+      roleLbl: L('User Role', 'පරිශීලක තනතුර'),
+      roleSub1: L('Subject 1 (Edit Access)', 'විෂය 1 (සංස්කරණ ප්‍රවේශය)'),
+      roleSub2: L('Subject 2 (Edit Access)', 'විෂය 2 (සංස්කරණ ප්‍රවේශය)'),
+      roleSub3: L('Subject 3 (Edit Access)', 'විෂය 3 (සංස්කරණ ප්‍රවේශය)'),
+      roleSub4: L('Subject 4 (Edit Access)', 'විෂය 4 (සංස්කරණ ප්‍රවේශය)'),
+      roleSub5: L('Subject 5 (Edit Access)', 'විෂය 5 (සංස්කරණ ප්‍රවේශය)'),
+      roleSub6: L('Subject 6 (Edit Access)', 'විෂය 6 (සංස්කරණ ප්‍රවේශය)'),
+      roleSub7: L('Subject 7 (Edit Access)', 'විෂය 7 (සංස්කරණ ප්‍රවේශය)'),
+      roleSub8: L('Subject 8 (Edit Access)', 'විෂය 8 (සංස්කරණ ප්‍රවේශය)'),
+      roleAddSec: L('Additional Secretary (View Only)', 'අතිරේක ලේකම් (නැරඹුම් පමණි)'),
+      roleSenAddSec: L('Senior Assistant Secretary (View Only)', 'ජ්‍යෙෂ්ඨ සහකාර ලේකම් (නැරඹුම් පමණි)'),
+      roleAdmin: L('Administrator (Manage Users)', 'පරිපාලක (පරිශීලක කළමනාකරණය)'),
+      tabUsers: L('Users', 'පරිශීලකයින්'),
+      usersTitle: L('User Management', 'පරිශීලක කළමනාකරණය'),
+      usersSub: L('Create and manage NIC login accounts for Subjects 1–8, Additional Secretary, and Senior Assistant Secretary.', 'විෂය 1–8, අතිරේක ලේකම් සහ ජ්‍යෙෂ්ඨ සහකාර ලේකම් සඳහා NIC ප්‍රවේශ ගිණුම් සාදන්න සහ කළමනාකරණය කරන්න.'),
+      createUserTitle: L('Create New User', 'නව පරිශීලකයෙකු සාදන්න'),
+      userNameLbl: L('Full Name', 'සම්පූර්ණ නම'),
+      userNamePh: L('e.g. K. A. Perera', 'උදා: K. A. Perera'),
+      newPassPh: L('Set password (min 4 chars)', 'මුරපදය (අවම අක්ෂර 4)'),
+      createUserBtn: L('Create User', 'පරිශීලක සාදන්න'),
+      userActive: L('Active', 'සක්‍රියයි'),
+      userDisabled: L('Disabled', 'අක්‍රියයි'),
+      disableBtn: L('Disable', 'අක්‍රිය කරන්න'),
+      enableBtn: L('Enable', 'සක්‍රිය කරන්න'),
+      currentUser: L('Current session', 'වත්මන් සැසිය'),
+      tabAudit: L('Audit Log', 'විගණන සටහන'),
+      auditTitle: L('System Audit Log', 'පද්ධති විගණන සටහන'),
+      auditSub: L('View who created, edited, uploaded documents, or deleted records in the system.', 'පද්ධතියේ වාර්තා සෑදූ, සංස්කරණය කළ, ලේඛන උඩුගත කළ හෝ මකා දැමූ පුද්ගලයින් බලන්න.'),
+      auditSearchPh: L('Search by NIC, role, project, lot, or details…', 'NIC, තනතුර, ව්‍යාපෘතිය, කැබලි අංකය හෝ විස්තර සොයන්න…'),
+      auditAll: L('All actions', 'සියලු ක්‍රියා'),
+      actCreate: L('Created', 'සාදන ලදී'),
+      actUpdate: L('Updated', 'යාවත්කාලීන කරන ලදී'),
+      actDelete: L('Deleted', 'මකා දමන ලදී'),
+      actUpload: L('File Uploaded', 'ගොනුව උඩුගත කළා'),
+      actLogin: L('Signed In', 'ප්‍රවේශ විය'),
+      actLogout: L('Signed Out', 'ඉවත් විය'),
+      colTime: L('Date & Time', 'දිනය සහ වේලාව'),
+      colUserNic: L('User (NIC)', 'පරිශීලක (NIC)'),
+      colRole: L('Role', 'තනතුර'),
+      colAction: L('Action', 'ක්‍රියාව'),
+      colTarget: L('Record / Target', 'වාර්තාව / ඉලක්කය'),
+      colDetails: L('Details', 'විස්තර'),
+      auditEmpty: L('No audit log entries match your filter.', 'ඔබගේ සෙවුමට ගැළපෙන විගණන සටහන් නැත.'),
+      rememberMe: L('Keep me signed in on this workstation', 'මෙම පරිගණකයේ මා ප්‍රවේශ වී තබන්න'),
+      signInBtn: L('Sign In to Portal', 'ද්වාරයට ප්‍රවේශ වන්න'),
+      signingIn: L('Authenticating credentials…', 'තොරතුරු සත්‍යාපනය වෙමින්…'),
+      quickLogin: L('Quick Demo Officer Sign-In', 'ක්ෂණික ආදර්ශන නිලධාරී ප්‍රවේශය'),
+      signOut: L('Sign Out', 'ඉවත් වන්න'),
+      securityNotice: L('Authorized access only for Ministry of Highways & RDA land acquisition personnel. Unauthorized access attempts are monitored and recorded under Sri Lanka Law.', 'මහාමාර්ග අමාත්‍යාංශයේ සහ RDA ඉඩම් අත්පත් කර ගැනීමේ නිලධාරීන්ට පමණක් බලයලත් ප්‍රවේශය. අනවසර ප්‍රවේශ උත්සාහයන් ශ්‍රී ලංකා නීතිය යටතේ නිරීක්ෂණය කර සටහන් කරනු ලැබේ.'),
+      appTitle: L('Land Acquisition & Tracking', 'ඉඩම් අත්පත් කර ගැනීම් සහ පසුවිපරම'),
+      org: L('Development Division · Ministry of Highways & Road Development Authority', 'සංවර්ධන අංශය · මහාමාර්ග අමාත්‍යාංශය සහ මාර්ග සංවර්ධන අධිකාරිය'),
+      tabRecords: L('Records', 'වාර්තා'), tabNew: L('New Record', 'නව වාර්තාවක්'),
+      listTitle: L('Saved Land Acquisition Records', 'සුරකින ලද ඉඩම් අත්පත් කර ගැනීමේ වාර්තා'),
+      listSub: L('Records saved from the form appear here. Search by owner name or kabali (lot) number.', 'පෝරමයෙන් සුරකින වාර්තා මෙහි පෙන්වයි. හිමිකරුගේ නම හෝ කැබලි (ලොට්) අංකය අනුව සොයන්න.'),
+      searchPh: L('Search owner name, kabali / lot no., project, file no.…', 'හිමිකරුගේ නම, කැබලි අංකය, ව්‍යාපෘතිය, ගොනු අංකය සොයන්න…'),
+      statusAll: L('All statuses', 'සියලු තත්ත්ව'), draft: L('Draft', 'කෙටුම්පත'), complete: L('Complete', 'සම්පූර්ණයි'),
+      colProject: L('Project', 'ව්‍යාපෘතිය'), colLot: L('Kabali / Lot', 'කැබලි / ලොට් අංකය'), colOwners: L('Owner(s)', 'හිමිකරු(වරු)'), colDistrict: L('District', 'දිස්ත්‍රික්කය'),
+      colProgress: L('Progress', 'ප්‍රගතිය'), colStatus: L('Status', 'තත්ත්වය'), colSaved: L('Saved', 'සුරකින ලද දිනය'), colActions: L('Actions', 'ක්‍රියා'),
+      openPdf: L('View File', 'ගොනුව බලන්න'), uploadingMsg: L('Uploading file…', 'ගොනුව උඩුගත වෙමින්…'), uploadFailMsg: L('The file could not be stored, so only its name is saved.', 'ගොනුව ගබඩා කළ නොහැකි විය; එහි නම පමණක් සුරැකේ.'),
+      view: L('View', 'බලන්න'), download: L('Download', 'බාගන්න'),
+      viewDoc: L('View attached file', 'ඇමුණූ ගොනුව බලන්න'), downloadDoc: L('Download attached file', 'ඇමුණූ ගොනුව බාගන්න'),
+      removeFile: L('Remove file', 'ගොනුව ඉවත් කරන්න'), openTab: L('Open in New Tab', 'නව ටැබ් එකක විවෘත කරන්න'),
+      close: L('Close', 'වසන්න'), previewNotSupported: L('Direct preview is not supported for this file type. Please click Download to save and view it.', 'මෙම ගොනු වර්ගය සඳහා සෘජු පෙරදසුන සහාය නොදක්වයි. එය සුරැකීමට සහ බැලීමට කරුණාකර බාගන්න ක්ලික් කරන්න.'),
+      colFiles: L('Files', 'ගොනු'), backToList: L('Back to records', 'වාර්තා වෙත ආපසු'), hubTitle: L('Documentation & Attachment Hub', 'ලේඛන සහ ඇමුණුම් මධ්‍යස්ථානය'),
+      edit: L('Edit', 'සංස්කරණය'), del: L('Delete', 'මකන්න'), confirmDel: L('Confirm delete', 'මැකීම තහවුරු කරන්න'), cancel: L('Cancel', 'අවලංගු කරන්න'),
+      sample: L('Sample', 'නිදසුන'),
+      savedToast: L('Record saved. It now appears in the list below.', 'වාර්තාව සුරැකිණි. එය දැන් පහත ලැයිස්තුවේ පෙන්වයි.'),
+      storageNote: L('Records are stored in this browser only. Clearing site data removes them.', 'වාර්තා ගබඩා වන්නේ මෙම බ්‍රවුසරයේ පමණි. අඩවි දත්ත ඉවත් කිරීමෙන් ඒවා මැකේ.'),
+      saveDraft: L('Save Draft', 'කෙටුම්පත සුරකින්න'), exportPdf: L('Export to PDF', 'PDF ලෙස අපනයනය'),
+      uploadDoc: L('Upload Attached Document', 'ඇමුණුම් ලේඛනයක් උඩුගත කරන්න'), updateStage: L('Update Acquisition Stage', 'අත්පත් කර ගැනීමේ අදියර යාවත්කාලීන කරන්න'),
+      back: L('Back', 'ආපසු'), next: L('Next', 'ඊළඟ'), saveRecord: L('Save Record', 'වාර්තාව සුරකින්න'),
+      editing: L('Editing saved record', 'සුරකින ලද වාර්තාව සංස්කරණය'),
+      modules: L('Steps', 'පියවර'), fieldStatus: L('Field status', 'ක්ෂේත්‍ර තත්ත්වය'),
+      filled: L('Filled', 'පිරවූ'), pending: L('Pending', 'පොරොත්තුවෙන්'), na: L('Not Available', 'ලබාගත නොහැක'),
+      legendFilled: L('Data entered', 'දත්ත ඇතුළත් කර ඇත'), legendPending: L('Awaiting document', 'ලේඛනය බලාපොරොත්තුවෙන්'), legendNa: L('Does not apply', 'අදාළ නොවේ'),
+      legendNote: L('Every field is optional. Select a status tag to change it.', 'සෑම ක්ෂේත්‍රයක්ම අත්‍යවශ්‍ය නොවේ. තත්ත්ව ටැගය තෝරා එය වෙනස් කරන්න.'),
+      changeStatus: L('Change field status', 'ක්ෂේත්‍ර තත්ත්වය වෙනස් කරන්න'),
+      sumInfo: L('Information filled', 'පිරවූ තොරතුරු'), project: L('Project name', 'ව්‍යාපෘතියේ නම'), rda: L('RDA file number', 'RDA ගොනු අංකය'),
+      ministry: L('Ministry file number', 'අමාත්‍යාංශ ගොනු අංකය'), lotLbl: L('Kabali / lot number', 'කැබලි / ලොට් අංකය'),
+      curStatus: L('Current status', 'වත්මන් තත්ත්වය'), stage: L('Acquisition stage', 'අත්පත් කර ගැනීමේ අදියර'), progressBy: L('Progress by step', 'පියවර අනුව ප්‍රගතිය'),
+      date: L('date', 'දිනය'), hectares: L('Hectares', 'හෙක්ටයාර'), perches: L('Perches', 'පර්චස්'), sqm: L('Square metres', 'වර්ග මීටර්'),
+      extentHelp: L('Enter any one unit and the other two convert automatically.', 'ඒකකයක් ඇතුළත් කරන්න; අනෙක් දෙක ස්වයංක්‍රීයව පරිවර්තනය වේ.'),
+      ownerName: L('Full name', 'සම්පූර්ණ නම'), ownerNic: L('NIC / Reg. no.', 'ජා.හැ.අ. / ලියාපදිංචි අංකය'), ownerPhone: L('Phone', 'දුරකථන'), ownerAddr: L('Postal address', 'තැපැල් ලිපිනය'),
+      addOwner: L('+ Add More Owners', '+ තවත් හිමිකරුවන් එක් කරන්න'), remove: L('Remove', 'ඉවත් කරන්න'),
+      colDoc: L('Document', 'ලේඛනය'), colFile: L('File', 'ගොනුව'),
+      footNote: L('Saving keeps this record on this device and shows it on the Records page. Blank fields stay Pending.', 'සුරැකූ විට මෙම වාර්තාව මෙම උපාංගයේ තබා “වාර්තා” පිටුවේ පෙන්වයි. හිස් ක්ෂේත්‍ර “පොරොත්තුවෙන්” ලෙස පවතී.')
+    };
+
+    // stepper + step content
+    const steps = secs.map((s, i) => {
+      const done = st.per[i].filled === st.per[i].total;
+      const cur = Math.min(S.step, 5) === i;
+      return {
+        num: i + 1, short: s.short, filled: st.per[i].filled, total: st.per[i].total,
+        pct: Math.round((st.per[i].filled / st.per[i].total) * 100),
+        current: cur ? 'step' : 'false', bg: cur ? '#E0F2FE' : 'transparent',
+        dotBg: cur ? '#0284C7' : (done ? '#D1FAE5' : '#E2E8F0'), dotFg: cur ? '#fff' : (done ? '#065F46' : '#334155'),
+        go: () => this.setState({ step: i })
+      };
+    });
+
+    const chip = { filled: ['#D1FAE5', '#065F46', t.filled], pending: ['#FEF3C7', '#92400E', t.pending], na: ['#E2E8F0', '#334155', t.na] };
+    const nextSt = { filled: 'pending', pending: 'na', na: 'filled' };
+    const isFieldStep = true;
+    const curSec = secs[Math.min(S.step, 5)];
+    const sl = this.slLocationData();
+    const curDistrict = (form.v['l2.a'] || '').trim();
+    const curDs = (form.v['l3.a'] || '').trim();
+    const curGn = (form.v['l4.a'] || '').trim();
+    const findDistrictForDs = (ds) => sl.districts.find((d) => (sl.dsByDistrict[d] || []).indexOf(ds) >= 0) || '';
+    const mk = (id, k) => ({ v: form.v[id + '.' + k] || '', on: (e) => this.setV(id, k, e.target.value) });
+    const fields = isFieldStep ? curSec.fields.map((f) => {
+      const cur = this.statusOf(f, form);
+      const c = chip[cur];
+      const fileName = form.v[f.id + '.f'] || '';
+      const o = {
+        id: f.id, label: f.label, tip: f.tip, ph: f.ph || '', listId: f.listId || '', customPh: f.customPh || '',
+        basis: (f.wide || f.kind === 'doc' || f.kind === 'money' || f.kind === 'textdate') ? '1 1 100%' : '1 1 300px',
+        chipBg: c[0], chipFg: c[1], chipLabel: c[2],
+        cycle: () => this.upd((fm) => Object.assign({}, fm, { st: Object.assign({}, fm.st, { [f.id]: nextSt[cur] }) })),
+        isText: f.kind === 'text', isList: f.kind === 'list', isSelect: f.kind === 'select', isDate: f.kind === 'date', isMoney: f.kind === 'money', isTextDate: f.kind === 'textdate',
+        isDoc: f.kind === 'doc', isFile: f.kind === 'file', isExtent: f.kind === 'extent', isUse: f.kind === 'use', isOwners: f.kind === 'owners',
+        hasDate: !!f.hasDate, isCustom: false, selectVal: '', options: [], onSelect: null,
+        a: mk(f.id, 'a'), b: mk(f.id, 'b'), c: mk(f.id, 'c'),
+        fileText: fileName || L('Drop PDF, PNG, or file here or browse', 'PDF, PNG හෝ ගොනුවක් මෙහි දමන්න'),
+        fileBd: fileName ? '#6EE7B7' : '#94A3B8', fileBg: fileName ? '#ECFDF5' : '#fff',
+        pickFile: (e) => { const fl = e.target.files && e.target.files[0]; this.uploadFile(fl, (nm, id) => this.setVMany({ [f.id + '.f']: nm, [f.id + '.fid']: id })); },
+        hasUrl: !!form.v[f.id + '.fid'],
+        view: () => this.viewFile(form.v[f.id + '.fid'], fileName),
+        download: () => this.downloadFile(form.v[f.id + '.fid'], fileName),
+        open: () => this.viewFile(form.v[f.id + '.fid'], fileName),
+        removeFile: () => this.setVMany({ [f.id + '.f']: '', [f.id + '.fid']: '' })
+      };
+      if (f.kind === 'select') {
+        const toOpts = (arr) => arr.map((x) => ({ val: x, txt: x }));
+        const otherLbl = L('Other (Type manually)...', 'වෙනත් (ටයිප් කරන්න)...');
+        if (f.id === 'l2') {
+          const list = sl.districts.slice();
+          if (curDistrict && list.indexOf(curDistrict) < 0) { list.push(curDistrict); }
+          o.options = toOpts(list);
+          o.selectVal = curDistrict;
+          o.onSelect = (e) => {
+            const val = e.target.value;
+            const upd = { 'l2.a': val };
+            if (curDs && (!val || (sl.dsByDistrict[val] || []).indexOf(curDs) < 0)) {
+              upd['l3.a'] = ''; upd['l4.a'] = ''; upd['l4.custom'] = '';
+            }
+            this.setVMany(upd);
+          };
+        } else if (f.id === 'l3') {
+          const allDs = Object.keys(sl.dsByDistrict).reduce((acc, d) => acc.concat(sl.dsByDistrict[d]), []).sort();
+          const list = (curDistrict && sl.dsByDistrict[curDistrict]) ? sl.dsByDistrict[curDistrict].slice() : allDs;
+          if (curDs && list.indexOf(curDs) < 0) { list.push(curDs); }
+          o.options = toOpts(list);
+          o.selectVal = curDs;
+          o.onSelect = (e) => {
+            const val = e.target.value;
+            const upd = { 'l3.a': val };
+            if (!curDistrict && val) { const d = findDistrictForDs(val); if (d) { upd['l2.a'] = d; } }
+            if (curGn && (!val || (sl.gnByDs[val] || []).indexOf(curGn) < 0)) {
+              upd['l4.a'] = ''; upd['l4.custom'] = '';
+            }
+            this.setVMany(upd);
+          };
+        } else if (f.id === 'l4') {
+          const isCust = form.v['l4.custom'] === '1';
+          const list = (curDs && sl.gnByDs[curDs]) ? sl.gnByDs[curDs].slice() : [];
+          if (!isCust && curGn && list.indexOf(curGn) < 0) { list.push(curGn); }
+          o.options = toOpts(list).concat([{ val: '__other__', txt: otherLbl }]);
+          o.isCustom = isCust;
+          o.selectVal = isCust ? '__other__' : curGn;
+          o.onSelect = (e) => {
+            const val = e.target.value;
+            if (val === '__other__') {
+              this.setVMany({ 'l4.custom': '1', 'l4.a': '' });
+            } else {
+              this.setVMany({ 'l4.custom': '', 'l4.a': val });
+            }
+          };
+        }
+      }
+      if (f.kind === 'extent') {
+        o.a = { v: form.v['l5.a'] || '', on: (e) => this.setExtent('a', e.target.value) };
+        o.b = { v: form.v['l5.b'] || '', on: (e) => this.setExtent('b', e.target.value) };
+        o.c = { v: form.v['l5.c'] || '', on: (e) => this.setExtent('c', e.target.value) };
+      }
+      return o;
+    }) : [];
+
+    const useNames = [['Residential', L('Residential', 'නේවාසික')], ['Commercial', L('Commercial', 'වාණිජ')], ['Bare Land', L('Bare Land', 'හිස් ඉඩම්')], ['Paddy', L('Paddy', 'කුඹුරු')], ['Other', L('Other', 'වෙනත්')]];
+    const uses = useNames.map((p) => {
+      const on = !!(form.use && form.use[p[0]]);
+      return { name: p[1], on, bg: on ? '#E0F2FE' : '#fff', fg: on ? '#075985' : '#334155', bd: on ? '#0284C7' : '#CBD5E1',
+        pick: () => this.upd((fm) => Object.assign({}, fm, { use: Object.assign({}, fm.use, { [p[0]]: !on }) })) };
+    });
+    const owners = (form.owners || []).map((ow, i) => ({
+      label: t.ownerName ? L('Owner ', 'හිමිකරු ') + (i + 1) : '',
+      name: { v: ow.name || '', on: (e) => this.setOwner(i, 'name', e.target.value) },
+      nic: { v: ow.nic || '', on: (e) => this.setOwner(i, 'nic', e.target.value) },
+      phone: { v: ow.phone || '', on: (e) => this.setOwner(i, 'phone', e.target.value) },
+      addr: { v: ow.addr || '', on: (e) => this.setOwner(i, 'addr', e.target.value) },
+      canRemove: form.owners.length > 1,
+      remove: () => this.upd((fm) => Object.assign({}, fm, { owners: fm.owners.filter((x, j) => j !== i) }))
+    }));
+
+    const stageNames = [
+      [L('Request submitted', 'ඉල්ලීම ඉදිරිපත් කළා')], [L('Section 2 Notice', '2 වගන්ති දැන්වීම')], [L('Section 38(a) Proclamation', '38 (අ) ප්‍රකාශනය')],
+      [L('Section 5 Notice', '5 වගන්ති දැන්වීම')], [L('Section 7 Notice', '7 වගන්ති දැන්වීම')], [L('Ownership Inquiry', 'හිමිකම් පරීක්ෂණය')],
+      [L('Section 10(1) Determination', '10 (1) තීරණය')], [L('Section 17 Notice & Payment', '17 වගන්ති දැන්වීම සහ ගෙවීම')],
+      [L('LARC / Super LARC', 'LARC / Super LARC')], [L('Section 44 Registration', '44 වගන්ති ලියාපදිංචිය')]
+    ];
+    const stg = {};
+    stageNames.forEach((n, i) => { stg['s' + i] = (i + 1) + '. ' + n[0]; });
+
+    const dash = '—';
+    const sv = (id, k) => (form.v[id + '.' + (k || 'a')] || '').trim();
+    const summary = { project: sv('p1') || dash, rda: sv('p3') || dash, ministry: sv('p4') || dash, lot: sv('l1') || dash };
+
+    // records list
+    const q = (S.q || '').trim().toLowerCase();
+    const allRows = S.records.map((r) => {
+      const rv = r.form.v || {};
+      const g = (k) => (rv[k] || '').trim();
+      const names = (r.form.owners || []).map((o) => (o.name || '').trim()).filter(Boolean);
+      const rst = this.stats(r.form, secs);
+      const done = rst.pct === 100;
+      const hay = [g('p1.a'), g('p2.a'), g('p3.a'), g('p4.a'), g('l1.a'), g('l2.a'), g('l3.a'), g('l4.a'), names.join(' ')].join(' ').toLowerCase();
+      const confirming = S.confirm === r.id;
+      return {
+        id: r.id, hay, done, sample: !!r.sample,
+        project: g('p1.a') || dash, rda: g('p3.a') || dash, lot: g('l1.a') || dash, owners: names.length ? names.join(', ') : dash, district: g('l2.a') || dash,
+        nfiles: this.fileCount(r.form, secs),
+        files: (function (n) { return n ? (si ? 'ගොනු ' + n : n + (n === 1 ? ' file' : ' files')) : '—'; })(this.fileCount(r.form, secs)),
+        pct: rst.pct, status: done ? t.complete : t.draft, bg: done ? '#D1FAE5' : '#FEF3C7', fg: done ? '#065F46' : '#92400E',
+        saved: new Date(r.savedAt).toLocaleDateString(si ? 'si-LK' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' }),
+        idle: !confirming, confirming,
+        edit: () => this.setState({ form: JSON.parse(JSON.stringify(Object.assign({}, r.form, { editId: r.id }))), view: 'form', step: 0, toast: false, confirm: '' }),
+        view: () => this.setState({ view: 'detail', viewId: r.id, toast: false, confirm: '' }),
+        ask: () => this.setState({ confirm: r.id }),
+        cancel: () => this.setState({ confirm: '' }),
+        doDelete: () => {
+          const target = [g('p1.a') || 'Untitled Project', g('l1.a') || '', g('p3.a') ? '(' + g('p3.a') + ')' : ''].filter(Boolean).join(' · ');
+          const records = S.records.filter((x) => x.id !== r.id);
+          this.persist(records);
+          this.logAudit('delete', target, 'Deleted land acquisition record');
+          this.setState({ records, confirm: '' });
+        }
+      };
+    });
+    const rows = allRows.filter((r) => (!q || r.hay.indexOf(q) >= 0) && (S.status === 'all' || (S.status === 'complete' ? r.done : !r.done)));
+    const countText = si ? ('වාර්තා ' + allRows.length + ' න් ' + rows.length + ' ක් පෙන්වයි') : ('Showing ' + rows.length + ' of ' + allRows.length + ' records');
+    t.emptyText = allRows.length ? L('No records match your search.', 'ඔබගේ සෙවුමට ගැළපෙන වාර්තා නැත.') : L('No records saved yet. Create the first one.', 'තවම වාර්තා සුරකා නැත. පළමුවැන්න සාදන්න.');
+
+    const kpis = [
+      { label: L('Total records', 'මුළු වාර්තා'), value: allRows.length },
+      { label: L('Drafts', 'කෙටුම්පත්'), value: allRows.filter((r) => !r.done).length },
+      { label: L('Complete', 'සම්පූර්ණ'), value: allRows.filter((r) => r.done).length },
+      { label: L('Files attached', 'ඇමුණූ ගොනු'), value: allRows.reduce((a, r) => a + r.nfiles, 0) }
+    ];
+
+    const dash2 = '—';
+    const detail = { project: dash2, rda: dash2, lot: dash2, stage: dash2, pct: 0, status: '', bg: '#FEF3C7', fg: '#92400E', sections: [], hub: [], edit: () => {} };
+    if (S.view === 'detail') {
+      const rec = S.records.find((r) => r.id === S.viewId);
+      if (rec) {
+        const fm = rec.form; const rv = fm.v || {};
+        const gv = (k) => (rv[k] || '').toString().trim();
+        const ln = (k, v, u, fname) => ({ k: k, v: v || dash2, color: v ? '#1E293B' : '#94A3B8', hasUrl: !!u, view: () => this.viewFile(u, fname || v), download: () => this.downloadFile(u, fname || v), open: () => this.viewFile(u, fname || v) });
+        const rst = this.stats(fm, secs);
+        const done = rst.pct === 100;
+        detail.project = gv('p1.a') || dash2; detail.rda = gv('p3.a') || dash2; detail.lot = gv('l1.a') || dash2;
+        detail.pct = rst.pct; detail.status = done ? t.complete : t.draft;
+        detail.bg = done ? '#D1FAE5' : '#FEF3C7'; detail.fg = done ? '#065F46' : '#92400E';
+        detail.stage = stg['s' + (fm.stage || 0)];
+        detail.edit = () => this.setState({ form: JSON.parse(JSON.stringify(Object.assign({}, fm, { editId: rec.id }))), view: 'form', step: 0, toast: false, confirm: '' });
+        detail.sections = secs.map((sec) => ({
+          title: sec.title,
+          fields: sec.fields.map((f) => {
+            const cur = this.statusOf(f, fm); const c = chip[cur];
+            const a = gv(f.id + '.a'), b = gv(f.id + '.b'), fl = gv(f.id + '.f');
+            let lines;
+            if (f.kind === 'doc') { lines = [ln(L('Reference', 'යොමුව'), a), ln(L('Date', 'දිනය'), b), ln(L('File', 'ගොනුව'), fl, gv(f.id + '.fid'), fl)]; }
+            else if (f.kind === 'file') { lines = [ln(L('File', 'ගොනුව'), fl, gv(f.id + '.fid'), fl)]; }
+            else if (f.kind === 'money') { lines = [ln(L('Amount', 'මුදල'), a ? 'LKR ' + a : '')]; if (f.hasDate) { lines.push(ln(L('Date', 'දිනය'), b)); } }
+            else if (f.kind === 'textdate') { lines = [ln(L('Details', 'විස්තර'), a), ln(L('Date', 'දිනය'), b)]; }
+            else if (f.kind === 'extent') { lines = [ln('', (gv('l5.a') || gv('l5.b') || gv('l5.c')) ? [gv('l5.a') + ' ha', gv('l5.b') + ' ' + L('perches', 'පර්චස්'), gv('l5.c') + ' m²'].join(' · ') : '')]; }
+            else if (f.kind === 'use') { const names = useNames.filter((p) => fm.use && fm.use[p[0]]).map((p) => p[1]); lines = [ln('', names.join(', '))]; }
+            else if (f.kind === 'owners') {
+              lines = (fm.owners || []).map((o, i) => ln(L('Owner ', 'හිමිකරු ') + (i + 1), [o.name, o.nic, o.phone, o.addr].map((x) => (x || '').trim()).filter(Boolean).join(' · ')));
+            }
+            else { lines = [ln('', a)]; }
+            return { label: f.label, lines, chipBg: c[0], chipFg: c[1], chipLabel: c[2] };
+          })
+        }));
+      }
+    }
+
+    const isAuth = !!S.user;
+    const canEdit = this.canEditUser(S.user);
+    const canViewAudit = this.canViewAuditUser(S.user);
+    const canManageUsers = this.canManageUsersFn(S.user);
+    const isLogin = !S.user;
+    const isAudit = isAuth && canViewAudit && S.view === 'audit';
+    const isUsers = isAuth && canManageUsers && S.view === 'users';
+    const isForm = isAuth && canEdit && S.view === 'form';
+    const isDetail = isAuth && S.view === 'detail';
+    const isList = isAuth && !isAudit && !isUsers && !isForm && !isDetail;
+    const roleMap = {
+      subject_1: t.roleSub1, subject_2: t.roleSub2, subject_3: t.roleSub3, subject_4: t.roleSub4,
+      subject_5: t.roleSub5, subject_6: t.roleSub6, subject_7: t.roleSub7, subject_8: t.roleSub8,
+      additional_secretary: t.roleAddSec,
+      senior_assistant_secretary: t.roleSenAddSec,
+      admin: t.roleAdmin
+    };
+    const selfNic = S.user ? (S.user.nic || S.user.email || '').toUpperCase() : '';
+    const userRows = (S.users || []).map((u) => {
+      const isSelf = (u.nic || '').toUpperCase() === selfNic;
+      const active = u.active !== false;
+      return {
+        id: u.id,
+        name: u.name || dash,
+        nic: u.nic || dash,
+        role: roleMap[u.roleCode] || u.roleCode,
+        status: active ? t.userActive : t.userDisabled,
+        bg: active ? '#D1FAE5' : '#FEE2E2',
+        fg: active ? '#065F46' : '#991B1B',
+        canModify: !isSelf,
+        isSelf,
+        toggleLabel: active ? t.disableBtn : t.enableBtn,
+        toggleActive: () => {
+          const users = (S.users || []).map((x) => (x.id === u.id ? Object.assign({}, x, { active: !active }) : x));
+          this.persistUsers(users);
+          this.logAudit('update', 'User: ' + u.name + ' (' + u.nic + ')', (!active ? 'Enabled' : 'Disabled') + ' user account');
+          this.setState({ users });
+        },
+        remove: () => {
+          const users = (S.users || []).filter((x) => x.id !== u.id);
+          this.persistUsers(users);
+          this.logAudit('delete', 'User: ' + u.name + ' (' + u.nic + ')', 'Removed user account');
+          this.setState({ users });
+        }
+      };
+    });
+    const actMeta = {
+      create: [t.actCreate, '#D1FAE5', '#065F46'],
+      update: [t.actUpdate, '#DBEAFE', '#1E40AF'],
+      delete: [t.actDelete, '#FEE2E2', '#991B1B'],
+      upload: [t.actUpload, '#E0F2FE', '#075985'],
+      login: [t.actLogin, '#F1F5F9', '#334155'],
+      logout: [t.actLogout, '#F1F5F9', '#475569']
+    };
+    const aq = (S.auditQ || '').trim().toLowerCase();
+    const allAudit = (S.auditLogs || []).map((a) => {
+      const m = actMeta[a.action] || [a.action, '#F1F5F9', '#334155'];
+      const rLabel = roleMap[a.actorRole] || a.actorRole || dash2;
+      const hay = [a.actorNic, rLabel, m[0], a.target, a.details].join(' ').toLowerCase();
+      return {
+        id: a.id, action: a.action, hay,
+        time: new Date(a.ts).toLocaleString(si ? 'si-LK' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        nic: a.actorNic || dash2,
+        role: rLabel,
+        actionLabel: m[0], bg: m[1], fg: m[2],
+        target: a.target || dash2,
+        details: a.details || dash2
+      };
+    });
+    const auditRows = allAudit.filter((a) => (!aq || a.hay.indexOf(aq) >= 0) && (S.auditAction === 'all' || a.action === S.auditAction));
+    const auditCountText = si ? ('සටහන් ' + allAudit.length + ' න් ' + auditRows.length + ' ක් පෙන්වයි') : ('Showing ' + auditRows.length + ' of ' + allAudit.length + ' entries');
+    const userInfo = S.user ? {
+      name: S.user.name || ('NIC: ' + (S.user.nic || S.user.email || '')),
+      role: roleMap[S.user.roleCode] || t.roleSub1,
+      initials: S.user.initials || this.roleInitials(S.user.roleCode),
+      email: S.user.nic || S.user.email || ''
+    } : {
+      name: '',
+      role: '',
+      initials: '',
+      email: ''
+    };
+    const lastStep = S.step >= 5;
+    const setLang = (lg) => () => { this.setState({ lang: lg }); try { window.localStorage.setItem('rda_land_acq_lang', lg); } catch (e) { /* ignore */ } };
+    const titleStep = curSec.title;
+    const blurbStep = curSec.blurb;
+    const newForm = () => { if (!canEdit) return; this.setState({ view: 'form', form: this.blank(), step: 0, toast: false, confirm: '' }); };
+
+    return {
+      t, uploading: !!S.uploading, hasUploadErr: !!S.uploadErr, uploadErrText: S.uploadErr || '',
+      isAuth, canEdit, canViewAudit, canManageUsers, isLogin, userInfo,
+      isList, isForm, isDetail, isAudit, isUsers, kpis, detail, hasToast: S.toast && isList,
+      loginEmail: S.loginEmail || '',
+      onLoginEmail: (e) => this.setState({ loginEmail: e.target.value, loginErr: '' }),
+      loginPassword: S.loginPassword || '',
+      onLoginPassword: (e) => this.setState({ loginPassword: e.target.value, loginErr: '' }),
+      loginRole: S.loginRole || 'subject_1',
+      onLoginRole: (e) => this.setState({ loginRole: e.target.value }),
+      loginRemember: !!S.loginRemember,
+      toggleRemember: () => this.setState({ loginRemember: !S.loginRemember }),
+      onLoginKeyDown: (e) => { if (e.key === 'Enter') { this.submitLogin(); } },
+      hasLoginErr: !!S.loginErr,
+      loginErr: S.loginErr || '',
+      loginLoading: !!S.loginLoading,
+      signInText: S.loginLoading ? t.signingIn : t.signInBtn,
+      passInputType: S.showPass ? 'text' : 'password',
+      showPass: !!S.showPass,
+      hidePass: !S.showPass,
+      toggleShowPass: () => this.setState({ showPass: !S.showPass }),
+      submitLogin: () => this.submitLogin(),
+      quickOfficer: () => this.quickLogin('199012345678', 'subject_1', 'Subject 1 Officer'),
+      quickAdmin: () => this.quickLogin('197845612390', 'additional_secretary', 'Additional Secretary'),
+      quickSysAdmin: () => this.quickLogin('198012345678', 'admin', 'System Administrator'),
+      logout: () => this.logout(),
+      modal: S.modalFile ? {
+        id: S.modalFile.id,
+        name: S.modalFile.name,
+        url: S.modalFile.url || '#',
+        hasUrl: !!S.modalFile.url,
+        isImage: !!S.modalFile.isImage,
+        isPdf: !!S.modalFile.isPdf,
+        isOther: !!S.modalFile.isOther,
+        typeLabel: S.modalFile.typeLabel || 'Document',
+        download: () => this.downloadFile(S.modalFile.id, S.modalFile.name)
+      } : {
+        id: '',
+        name: '',
+        url: '#',
+        hasUrl: false,
+        isImage: false,
+        isPdf: false,
+        isOther: false,
+        typeLabel: '',
+        download: () => {}
+      },
+      hasModal: !!S.modalFile,
+      closeModal: () => this.closeModal(),
+      stopModalProp: (e) => { if (e && e.stopPropagation) { e.stopPropagation(); } },
+      exportPdf: () => window.print(),
+      goList: () => this.setState({ view: 'list' }),
+      goNew: () => { if (S.view === 'form' && !form.editId) { return; } newForm(); },
+      goAudit: () => { if (canViewAudit) { this.setState({ view: 'audit' }); } },
+      goUsers: () => { if (canManageUsers) { this.setState({ view: 'users', userFormErr: '', userToast: '' }); } },
+      tabListBg: isList ? '#0284C7' : 'transparent', tabNewBg: isForm ? '#0284C7' : 'transparent', tabAuditBg: isAudit ? '#0284C7' : 'transparent', tabUsersBg: isUsers ? '#0284C7' : 'transparent',
+      userCount: (S.users || []).length, userRows,
+      newUserName: S.newUserName || '', onNewUserName: (e) => this.setState({ newUserName: e.target.value, userFormErr: '' }),
+      newUserNic: S.newUserNic || '', onNewUserNic: (e) => this.setState({ newUserNic: e.target.value, userFormErr: '' }),
+      newUserPass: S.newUserPass || '', onNewUserPass: (e) => this.setState({ newUserPass: e.target.value, userFormErr: '' }),
+      newUserRole: S.newUserRole || 'subject_1', onNewUserRole: (e) => this.setState({ newUserRole: e.target.value }),
+      createUser: () => this.createUser(),
+      hasUserFormErr: !!S.userFormErr, userFormErr: S.userFormErr || '',
+      hasUserToast: !!S.userToast, userToastText: S.userToast || '',
+      auditCount: allAudit.length, auditRows, noAuditRows: auditRows.length === 0, auditCountText,
+      auditQ: S.auditQ || '', onAuditQuery: (e) => this.setState({ auditQ: e.target.value }),
+      auditActionVal: S.auditAction || 'all', onAuditAction: (e) => this.setState({ auditAction: e.target.value }),
+      recordCount: S.records.length,
+      isEn: !si, isSi: si,
+      enBg: !si ? '#0284C7' : 'transparent', enFg: '#fff', siBg: si ? '#0284C7' : 'transparent', siFg: '#fff',
+      setEn: setLang('en'), setSi: setLang('si'),
+      q: S.q, onQuery: (e) => this.setState({ q: e.target.value }),
+      statusVal: S.status, onStatus: (e) => this.setState({ status: e.target.value }),
+      rows, noRows: rows.length === 0, countText,
+      steps, fields, uses, owners, stg, summary,
+      isFieldStep: true,
+      stepOfText: L('Step ' + (Math.min(S.step, 5) + 1) + ' of 6', 'පියවර ' + (Math.min(S.step, 5) + 1) + ' / 6'),
+      curTitle: titleStep, curBlurb: blurbStep,
+      pct: st.pct, ringOffset: (314.16 * (1 - st.pct / 100)).toFixed(1),
+      nFilled: st.filled, nPending: st.pending, nNa: st.na,
+      stageVal: String(form.stage || 0),
+      onStage: (e) => this.upd((fm) => Object.assign({}, fm, { stage: parseInt(e.target.value, 10) || 0 })),
+      advanceStage: () => this.upd((fm) => Object.assign({}, fm, { stage: Math.min((fm.stage || 0) + 1, 9) })),
+      isEditing: !!form.editId,
+      addOwner: () => this.upd((fm) => Object.assign({}, fm, { owners: fm.owners.concat([{ name: '', nic: '', phone: '', addr: '' }]) })),
+      back: () => this.setState({ step: Math.max(S.step - 1, 0) }),
+      next: () => this.setState({ step: Math.min(S.step + 1, 5) }),
+      backDisabled: S.step === 0,
+      notLast: !lastStep, isLast: lastStep,
+      save: () => this.save()
+    };
+  }
+}
+</script>
+</body>
+</html>
